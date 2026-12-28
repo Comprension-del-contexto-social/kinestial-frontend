@@ -1,0 +1,7 @@
+---
+import Aplicacion from '@/layouts/Aplicacion.astro';
+import Vista from '@/vistas/panel/Progreso';
+---
+<Aplicacion titulo="Mi progreso" rol="PACIENTE" seccion="/panel/progreso">
+  <Vista client:only="react" />
+</Aplicacion>

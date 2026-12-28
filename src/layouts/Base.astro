@@ -1,0 +1,27 @@
+---
+import '@/estilos/base.css';
+import type { Rol } from '@/dominio/tipos';
+
+interface Props {
+  titulo: string;
+  rol?: Rol;
+}
+const { titulo, rol } = Astro.props;
+
+// La página solo puede conectarse a su propio origen y al sensor local. Sin esto, MediaPipe envía
+// métricas de uso a Google; no incluyen imágenes, pero ningún dato de una sesión debe salir (RNF-03).
+const CONEXIONES = "connect-src 'self' ws://127.0.0.1:8765";
+---
+<!doctype html>
+<html lang="es-CL" data-rol={rol}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta http-equiv="Content-Security-Policy" content={CONEXIONES} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo} · Kinestial</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,43 @@
+/* Valores del sistema de diseño. Ningún otro archivo escribe un color a mano. */
+:root {
+  /* Relleno: nunca para texto, su contraste sobre blanco no llega a 2.1:1 */
+  --marca: #50ecca;
+  --marca-hover: #40c1a4;
+  --marca-activa: #309781;
+  --secundario: #50c0ec;
+
+  /* Texto */
+  --texto: #222323;
+  --texto-secundario: #616463;
+  --texto-marca: #216f5e;
+  --texto-destacado: #134a3e;
+  --informativo: #2c718c;
+
+  /* Datos */
+  --serie: #2c718c;
+  --banda: rgb(183 225 250 / 40%);
+  --tramo: #3e98bb;
+
+  /* Superficies */
+  --pagina: #eef1f0;
+  --superficie: #ffffff;
+  --borde: #cfd6d4;
+  --marca-suave: color-mix(in srgb, var(--marca) 14%, white);
+  --informativo-suave: color-mix(in srgb, var(--secundario) 12%, white);
+
+  --radio-tarjeta: 16px;
+  --radio-boton: 10px;
+  --radio-campo: 8px;
+  --area-minima: 44px;
+
+  /* 1rem = 16 px en la vista del especialista */
+  --texto-chico: 0.875rem;
+  --texto-conclusion: 1.25rem;
+}
+
+/* 1rem = 18 px en la vista del paciente; nada baja de 16 px (RNF-04) */
+:root[data-rol='PACIENTE'] {
+  font-size: 112.5%;
+  --texto-chico: 0.89rem;
+  --texto-conclusion: 1.112rem;
+}

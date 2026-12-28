@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import Logo from './Logo.astro';
+const { titulo } = Astro.props;
+---
+<Base titulo={titulo}>
+  <div class="acceso">
+    <section class="acceso-panel">
+      <svg viewBox="0 0 400 260" fill="none" aria-hidden="true">
+        <path d="M40 220a160 160 0 0 1 320 0" stroke="#ffffff33" stroke-width="16" stroke-linecap="round" />
+        <path d="M40 220a160 160 0 0 1 240-138.6" stroke="#50ecca" stroke-width="16" stroke-linecap="round" />
+        <path d="M200 220 270 99" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+        <path d="M200 220H64" stroke="#ffffff80" stroke-width="8" stroke-linecap="round" />
+        <circle cx="200" cy="220" r="14" fill="#50c0ec" />
+        <circle cx="270" cy="99" r="10" fill="#fff" /><circle cx="64" cy="220" r="10" fill="#fff" />
+      </svg>
+      <p>El movimiento lo mide Kinestial.<br />Lo que significa lo explica tu especialista.</p>
+    </section>
+    <main class="acceso-formulario">
+      <Logo />
+      <slot />
+    </main>
+  </div>
+</Base>

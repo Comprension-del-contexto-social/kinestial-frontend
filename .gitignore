@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+# Se copia desde node_modules al instalar (scripts/preparar-mediapipe.mjs)
+public/mediapipe/wasm/

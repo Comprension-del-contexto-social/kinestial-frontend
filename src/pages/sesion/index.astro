@@ -1,0 +1,7 @@
+---
+import Aplicacion from '@/layouts/Aplicacion.astro';
+import Vista from '@/vistas/sesion/Sesion';
+---
+<Aplicacion titulo="Sesión de medición" rol="ESPECIALISTA" seccion="/pacientes" desde={{ nombre: 'Pacientes', href: '/pacientes' }}>
+  <Vista client:only="react" />
+</Aplicacion>
