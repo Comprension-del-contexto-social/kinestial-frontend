@@ -7,23 +7,24 @@ const numero = 10_000_000 + (Date.now() % 9_000_000);
 const RUT = [...'0123456789K'].map((dv) => `${numero}-${dv}`).find(esRutValido)!;
 const PACIENTE = `Paciente ${numero}`;
 
-async function crearPaciente(page: Page) {
+async function crearPaciente(page: Page, rut = RUT, nombre = PACIENTE): Promise<{ id: string; credencial: string }> {
   await ingresar(page, CAMILA);
   const cookies = await page.context().cookies();
   const respuesta = await page.request.post('/api/pacientes', {
     headers: { 'X-XSRF-TOKEN': cookies.find((c) => c.name === 'XSRF-TOKEN')!.value },
-    data: { rut: RUT, nombre: PACIENTE, contextoClinico: '', articulacion: 'CODO', movimiento: 'FLEXION', lado: 'DERECHO' },
+    data: { rut, nombre, contextoClinico: '', articulacion: 'CODO', movimiento: 'FLEXION', lado: 'DERECHO' },
   });
   expect(respuesta.status()).toBe(201);
+  return respuesta.json();
 }
 
-async function activar(page: Page, credencial: string) {
+async function activar(page: Page, credencial: string, rut = RUT, contrasena = 'secreta123') {
   await page.goto('/activar');
-  await page.getByLabel('RUT', { exact: true }).fill(RUT);
+  await page.getByLabel('RUT', { exact: true }).fill(rut);
   await page.getByLabel('Credencial').fill(credencial);
   await boton(page, 'Continuar').click();
-  await page.getByLabel('Contraseña', { exact: true }).fill('secreta123');
-  await page.getByLabel('Confirma').fill('secreta123');
+  await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
+  await page.getByLabel('Confirma').fill(contrasena);
   await boton(page, 'Activar mi cuenta').click();
 }
 
@@ -65,4 +66,47 @@ test('emitir otra credencial anula la anterior, y con la cuenta activa ya no se 
   await page.reload();
   await page.getByRole('heading', { name: PACIENTE }).waitFor();
   await expect(boton(page, 'Generar credencial nueva')).toHaveCount(0);
+});
+
+test('la encargada restablece el acceso de quien olvidó su contraseña', async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const otro = numero + 9_000_000;
+  const rut = [...'0123456789K'].map((dv) => `${otro}-${dv}`).find(esRutValido)!;
+  const nombre = `Olvidadiza ${otro}`;
+  const { credencial } = await crearPaciente(page, rut, nombre);
+  const paciente = await (await browser.newContext({ baseURL: 'http://localhost:4390', locale: 'es-CL' })).newPage();
+  await activar(paciente, credencial, rut);
+  await paciente.getByText('Tu cuenta está activa').waitFor();
+  await ingresar(paciente, rut, 'secreta123');
+
+  // La adyacente ve la ficha, pero no puede restablecer el acceso.
+  await ingresar(page, DANIELA);
+  await page.getByRole('link', { name: nombre }).click();
+  await page.getByRole('heading', { name: 'Notas de los especialistas' }).waitFor();
+  await expect(page.getByText('olvidó su contraseña')).toHaveCount(0);
+
+  await ingresar(page, CAMILA);
+  await page.getByRole('link', { name: nombre }).click();
+  await expect(boton(page, 'Restablecer acceso')).toBeHidden();
+  await page.getByText('olvidó su contraseña').click();
+  await boton(page, 'Restablecer acceso').click();
+  await page.getByText('Vigente por 24 horas.').waitFor();
+  const nueva = await page.locator('.credencial').innerText();
+
+  // Hasta que se use, la persona sigue dentro.
+  await paciente.reload();
+  await paciente.getByText('Aún no hay comentarios').waitFor();
+  const aparte = await (await browser.newContext({ baseURL: 'http://localhost:4390', locale: 'es-CL' })).newPage();
+  await activar(aparte, nueva, rut, 'corta');
+  await expect(aparte.getByText('Tu cuenta está activa')).toHaveCount(0);
+  await activar(aparte, nueva, rut, 'otra-clave-7');
+  await aparte.getByText('Tu cuenta está activa').waitFor();
+
+  await paciente.reload();
+  await paciente.waitForURL((url) => url.pathname === '/');
+  await paciente.getByLabel('RUT', { exact: true }).fill(rut);
+  await paciente.getByLabel('Contraseña').fill('secreta123');
+  await boton(paciente, 'Ingresar').click();
+  await paciente.getByText('RUT o contraseña incorrectos.').waitFor();
+  await ingresar(paciente, rut, 'otra-clave-7');
 });

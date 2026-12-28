@@ -53,6 +53,7 @@ export default function Activacion() {
       <div className="pila-corta">
         <p className="secundario">Paso {paso} de 2</p>
         <h1>{paso === 1 ? 'Activa tu cuenta' : 'Crea tu contraseña'}</h1>
+        {paso === 1 && <p className="secundario">Úsalo también si olvidaste tu contraseña y te dieron otra credencial.</p>}
       </div>
       {error && <Aviso>{error}</Aviso>}
       {paso === 1 ? (
@@ -60,7 +61,7 @@ export default function Activacion() {
           <Campo etiqueta="RUT" ayuda="Por ejemplo, 12.345.678-5">
             <input required autoComplete="username" value={rut} onInput={(e) => setRut(e.currentTarget.value)} onBlur={() => setRut(formatearRut(rut))} />
           </Campo>
-          <Campo etiqueta="Credencial de activación" ayuda="Es el código que te entregó tu especialista. Se usa una sola vez.">
+          <Campo etiqueta="Credencial" ayuda="Es el código que te entregó tu especialista. Se usa una sola vez.">
             <input required autoComplete="off" autoCapitalize="none" spellcheck={false} value={credencial} onInput={(e) => setCredencial(e.currentTarget.value)} />
           </Campo>
           <button className="boton boton-primario">Continuar</button>

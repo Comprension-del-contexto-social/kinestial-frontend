@@ -41,8 +41,10 @@ const sesionesWeb = new Map<string, Cuenta>();
 const noExiste = () => new Rechazo(404, 'NO_ENCONTRADO', 'No se encontró lo que buscas.');
 const invalido = (mensaje: string) => new Rechazo(400, 'DATOS_INVALIDOS', mensaje);
 const angulo = (valor: number): MedicionAngular => ({ valor, incertidumbre: INCERTIDUMBRE });
-const vigencia = () => new Date(Date.now() + 7 * 86_400_000).toISOString();
-const nuevaCredencial = () => ({ valor: randomBytes(32).toString('base64url'), expiraEn: vigencia() });
+const nuevaCredencial = (dias = 7) => ({
+  valor: randomBytes(32).toString('base64url'),
+  expiraEn: new Date(Date.now() + dias * 86_400_000).toISOString(),
+});
 
 const relacionCon = (p: Paciente, yo: Cuenta) =>
   p.encargado === yo ? 'ENCARGADO' : adyacentes.get(p.encargado)?.includes(yo) ? 'ADYACENTE' : null;
@@ -223,6 +225,13 @@ const RUTAS: Ruta[] = [
     p.credencial = nuevaCredencial();
     return [201, { credencial: p.credencial.valor, expiraEn: p.credencial.expiraEn }];
   }],
+  ['POST', /^\/pacientes\/([^/]+)\/restablecimiento$/, 'ESPECIALISTA', ({ yo, partes }) => {
+    const p = pacienteDe(yo, partes[0]);
+    if (p.encargado !== yo) throw new Rechazo(403, 'SIN_PERMISO', 'No tienes permiso para esta acción.');
+    if (!p.cuenta.contrasena) throw new Rechazo(409, 'CUENTA_PENDIENTE', 'La cuenta todavía no se activa.');
+    p.credencial = nuevaCredencial(1);
+    return [201, { credencial: p.credencial.valor, expiraEn: p.credencial.expiraEn }];
+  }],
   ['PUT', /^\/pacientes\/([^/]+)\/configuracion$/, 'ESPECIALISTA', ({ yo, partes, cuerpo }) => {
     const p = pacienteDe(yo, partes[0]);
     const { minimo, maximo } = cuerpo.rangoObjetivo;
@@ -349,6 +358,7 @@ function activar({ rut, credencial, contrasena }: any) {
   }
   p.cuenta.contrasena = contrasena;
   p.credencial = null;
+  for (const [id, cuenta] of sesionesWeb) if (cuenta === p.cuenta) sesionesWeb.delete(id);
 }
 
 async function leerCuerpo(peticion: IncomingMessage) {

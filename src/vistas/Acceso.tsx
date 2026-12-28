@@ -47,7 +47,10 @@ export default function Acceso() {
       <a className="boton" href="/activar">Activar mi cuenta</a>
       <details>
         <summary className="opcion">¿Problemas para ingresar?</summary>
-        <p className="secundario">Pide una nueva credencial de activación a tu especialista o a tu institución.</p>
+        <p className="secundario">
+          Si olvidaste tu contraseña, pide a tu especialista que restablezca tu acceso. Te entregará una credencial para
+          crear otra en "Activar mi cuenta". Si eres especialista, contacta a tu institución.
+        </p>
       </details>
     </form>
   );

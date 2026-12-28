@@ -99,6 +99,33 @@ function CuentaPendiente({ ficha, alEmitir }: { ficha: Ficha; alEmitir: (credenc
   );
 }
 
+/** Plegado: se usa poco, y abrirlo evita emitir una credencial por error. */
+function AccesoPaciente({ ficha, alEmitir }: { ficha: Ficha; alEmitir: (credencial: Credencial) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const restablecer = () => {
+    setEnviando(true);
+    setError(null);
+    api.restablecerAcceso(ficha.id).then(alEmitir, (e) => {
+      setError(mensajeDe(e));
+      setEnviando(false);
+    });
+  };
+  return (
+    <details className="tarjeta">
+      <summary className="opcion">¿{ficha.nombre} olvidó su contraseña?</summary>
+      <div className="pila-media">
+        <p>
+          Genera una credencial de un solo uso para que cree otra, y entrégasela en persona. Al usarla se cierran las
+          sesiones que tenga abiertas. Queda registrado quién la generó.
+        </p>
+        <div><button type="button" className="boton" disabled={enviando} onClick={restablecer}>Restablecer acceso</button></div>
+        {error && <Aviso>{error}</Aviso>}
+      </div>
+    </details>
+  );
+}
+
 /** P-09. La pantalla de más peso para el especialista (D1). */
 export default function Evolucion() {
   const id = parametro('id');
@@ -116,7 +143,7 @@ export default function Evolucion() {
   const { ficha, evolucion, conclusiones, usuario } = datos;
   const { sesiones, basal, rangoObjetivo, adherencia } = evolucion;
   if (credencial) {
-    return <CredencialEntregada credencial={credencial} nombre={ficha.nombre} volver={{ href: `/paciente?id=${id}`, texto: 'Volver a la ficha' }} />;
+    return <CredencialEntregada credencial={credencial} nombre={ficha.nombre} restablece={ficha.estadoCuenta !== 'PENDIENTE'} volver={{ href: `/paciente?id=${id}`, texto: 'Volver a la ficha' }} />;
   }
   const completas = sesiones.filter((s) => s.completa);
   const ultima = completas.at(-1);
@@ -177,6 +204,8 @@ export default function Evolucion() {
           </article>
         ))}
       </section>
+
+      {ficha.estadoCuenta !== 'PENDIENTE' && ficha.relacion === 'ENCARGADO' && <AccesoPaciente ficha={ficha} alEmitir={setCredencial} />}
 
       {editando !== undefined && (
         <PanelConclusion

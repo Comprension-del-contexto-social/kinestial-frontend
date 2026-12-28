@@ -86,6 +86,7 @@ export const api = {
   registrarConsentimiento: (id: string, datos: NuevoConsentimiento) =>
     pedir<unknown>('POST', ruta`/pacientes/${id}/consentimiento`, datos),
   emitirCredencial: (id: string) => pedir<Credencial>('POST', ruta`/pacientes/${id}/credencial`),
+  restablecerAcceso: (id: string) => pedir<Credencial>('POST', ruta`/pacientes/${id}/restablecimiento`),
   guardarConfiguracion: (id: string, datos: ConfiguracionClinica) =>
     pedir<unknown>('PUT', ruta`/pacientes/${id}/configuracion`, datos),
 
