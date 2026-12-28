@@ -29,6 +29,7 @@ Cuentas de la API simulada, todas con la contraseña `kinestial`:
 | Comando | Qué hace |
 |---|---|
 | `npm test` | Pruebas del módulo de medición, la captura y la comparación |
+| `npm run test:e2e` | Recorridos en Chromium con cámaras simuladas (una vez: `npx playwright install chromium-headless-shell`) |
 | `npm run check` | Revisión de tipos |
 | `npm run build` | Compila el sitio en `dist/` |
 | `npm run sensor:simulado` | Imita al middleware del sensor en el puerto 8765 |

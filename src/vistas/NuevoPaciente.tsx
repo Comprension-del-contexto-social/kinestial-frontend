@@ -1,31 +1,11 @@
-import { Printer } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { Aviso, Campo, Opciones } from '@/componentes/basicos';
 import { CamposConsentimiento, consentimientoVacio, paraEnviar, rutTerceroValido } from '@/componentes/CamposConsentimiento';
-import { formatearFecha } from '@/dominio/formato';
+import { CredencialEntregada } from '@/componentes/CredencialEntregada';
 import { esRutValido, formatearRut, normalizarRut } from '@/dominio/rut';
 import type { Credencial, Lado } from '@/dominio/tipos';
 import { MOVIMIENTOS } from '@/medicion/movimientos';
-
-/** P-04b. La credencial se muestra una sola vez: el backend guarda solo su hash. */
-function CredencialEntregada({ credencial, nombre, aviso }: { credencial: Credencial; nombre: string; aviso: string | null }) {
-  return (
-    <section className="tarjeta pila">
-      <h1>Credencial de activación</h1>
-      {aviso && <Aviso>{aviso}</Aviso>}
-      <p>Entrégala en persona a {nombre}. No se volverá a mostrar.</p>
-      <p className="credencial">{credencial.credencial}</p>
-      <p>Vigente hasta el {formatearFecha(credencial.expiraEn)} (7 días). Se usa una sola vez.</p>
-      <div className="fila no-imprimir">
-        <button type="button" className="boton" onClick={() => print()}>
-          <Printer size={20} aria-hidden="true" /> Imprimir
-        </button>
-        <a className="boton boton-primario" href="/pacientes">Volver a Pacientes</a>
-      </div>
-    </section>
-  );
-}
 
 /** P-04 */
 export default function NuevoPaciente() {
@@ -72,7 +52,7 @@ export default function NuevoPaciente() {
     }
   };
 
-  if (creado) return <CredencialEntregada {...creado} nombre={nombre} />;
+  if (creado) return <CredencialEntregada {...creado} nombre={nombre} volver={{ href: '/pacientes', texto: 'Volver a Pacientes' }} />;
 
   return (
     <form className="pila" onSubmit={registrar}>

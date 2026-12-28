@@ -1,13 +1,14 @@
 import { PenLine } from 'lucide-preact';
 import { useState } from 'preact/hooks';
-import { api } from '@/api/cliente';
+import { api, mensajeDe } from '@/api/cliente';
 import { usuarioActual } from '@/api/sesionUsuario';
 import { Aviso, ChipVariacion, Espera, ListaTramos, ValorConIncertidumbre } from '@/componentes/basicos';
+import { CredencialEntregada } from '@/componentes/CredencialEntregada';
 import { GraficoEvolucion } from '@/componentes/GraficoEvolucion';
 import { Firma } from '@/componentes/TarjetaConclusion';
 import { parametro, useCarga } from '@/componentes/useCarga';
 import { formatearFecha, formatearRango, nombreArticulacion } from '@/dominio/formato';
-import type { Conclusion, Evolucion as DatosEvolucion, SesionEvolucion } from '@/dominio/tipos';
+import type { Conclusion, Credencial, Evolucion as DatosEvolucion, Ficha, SesionEvolucion } from '@/dominio/tipos';
 import { PanelConclusion } from './PanelConclusion';
 
 /** Describe lo que se midió, sin las palabras "estancamiento" ni "retroceso" (RNF-06). */
@@ -74,6 +75,30 @@ function Nota({ nota, alRetomar }: { nota: Conclusion; alRetomar: () => void }) 
   );
 }
 
+/** La credencial inicial puede vencer o perderse antes de que el paciente active su cuenta (CU-01, 5.a). */
+function CuentaPendiente({ ficha, alEmitir }: { ficha: Ficha; alEmitir: (credencial: Credencial) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const emitir = () => {
+    setEnviando(true);
+    setError(null);
+    api.emitirCredencial(ficha.id).then(alEmitir, (e) => {
+      setError(mensajeDe(e));
+      setEnviando(false);
+    });
+  };
+  return (
+    <Aviso>
+      <p>
+        {ficha.nombre} todavía no activa su cuenta. Si la credencial venció o se perdió, genera otra: la anterior deja
+        de servir.
+      </p>
+      <button type="button" className="boton boton-texto" disabled={enviando} onClick={emitir}>Generar credencial nueva</button>
+      {error && <p role="alert">{error}</p>}
+    </Aviso>
+  );
+}
+
 /** P-09. La pantalla de más peso para el especialista (D1). */
 export default function Evolucion() {
   const id = parametro('id');
@@ -85,10 +110,14 @@ export default function Evolucion() {
   });
   // undefined: panel cerrado. null: conclusión nueva. Un objeto: se retoma ese borrador.
   const [editando, setEditando] = useState<Conclusion | null | undefined>(undefined);
+  const [credencial, setCredencial] = useState<Credencial | null>(null);
   if (!datos) return <Espera error={error} reintentar={recargar} />;
 
   const { ficha, evolucion, conclusiones, usuario } = datos;
   const { sesiones, basal, rangoObjetivo, adherencia } = evolucion;
+  if (credencial) {
+    return <CredencialEntregada credencial={credencial} nombre={ficha.nombre} volver={{ href: `/paciente?id=${id}`, texto: 'Volver a la ficha' }} />;
+  }
   const completas = sesiones.filter((s) => s.completa);
   const ultima = completas.at(-1);
   // Las adheridas se muestran debajo de la que acompañan.
@@ -109,6 +138,7 @@ export default function Evolucion() {
           </button>
         </div>
       </div>
+      {ficha.estadoCuenta === 'PENDIENTE' && <CuentaPendiente ficha={ficha} alEmitir={setCredencial} />}
       <Avisos {...evolucion} />
 
       <section className="tarjeta pila">
