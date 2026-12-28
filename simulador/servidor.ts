@@ -342,7 +342,8 @@ const RUTAS: Ruta[] = [
 
 function activar({ rut, credencial, contrasena }: any) {
   const p = pacientes.find((x) => x.cuenta.rut === rut);
-  const vigente = p?.credencial?.valor === credencial && Date.parse(p!.credencial!.expiraEn) > Date.now();
+  const guardada = p?.credencial;
+  const vigente = guardada && guardada.valor === credencial && Date.parse(guardada.expiraEn) > Date.now();
   if (!p || !vigente || !(contrasena?.length >= 8)) {
     throw new Rechazo(400, 'ACTIVACION_RECHAZADA', 'No fue posible activar la cuenta.');
   }

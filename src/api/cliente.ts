@@ -40,7 +40,11 @@ function tokenCsrf(): string {
   return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : '';
 }
 
-async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
+/** Arma una ruta codificando cada valor: un identificador alterado en el enlace no puede cambiarla. */
+const ruta = (textos: TemplateStringsArray, ...valores: string[]) =>
+  String.raw({ raw: textos }, ...valores.map(encodeURIComponent));
+
+async function pedir<T>(metodo: string, direccion: string, cuerpo?: unknown): Promise<T> {
   const cabeceras: Record<string, string> = {};
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
   if (metodo !== 'GET') {
@@ -51,7 +55,7 @@ async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise
 
   let respuesta: Response;
   try {
-    respuesta = await fetch(`/api${ruta}`, {
+    respuesta = await fetch(`/api${direccion}`, {
       method: metodo,
       headers: cabeceras,
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
@@ -78,27 +82,27 @@ export const api = {
 
   pacientes: () => pedir<PacienteListado[]>('GET', '/pacientes'),
   crearPaciente: (datos: NuevoPaciente) => pedir<Credencial & { id: string }>('POST', '/pacientes', datos),
-  ficha: (id: string) => pedir<Ficha>('GET', `/pacientes/${id}`),
+  ficha: (id: string) => pedir<Ficha>('GET', ruta`/pacientes/${id}`),
   registrarConsentimiento: (id: string, datos: NuevoConsentimiento) =>
-    pedir<unknown>('POST', `/pacientes/${id}/consentimiento`, datos),
-  emitirCredencial: (id: string) => pedir<Credencial>('POST', `/pacientes/${id}/credencial`),
+    pedir<unknown>('POST', ruta`/pacientes/${id}/consentimiento`, datos),
+  emitirCredencial: (id: string) => pedir<Credencial>('POST', ruta`/pacientes/${id}/credencial`),
   guardarConfiguracion: (id: string, datos: ConfiguracionClinica) =>
-    pedir<unknown>('PUT', `/pacientes/${id}/configuracion`, datos),
+    pedir<unknown>('PUT', ruta`/pacientes/${id}/configuracion`, datos),
 
   guardarSesion: (id: string, sesionId: string, cuerpo: CuerpoSesion) =>
-    pedir<ResumenSesion>('PUT', `/pacientes/${id}/sesiones/${sesionId}`, cuerpo),
-  sesion: (id: string, sesionId: string) => pedir<ResumenSesion>('GET', `/pacientes/${id}/sesiones/${sesionId}`),
+    pedir<ResumenSesion>('PUT', ruta`/pacientes/${id}/sesiones/${sesionId}`, cuerpo),
+  sesion: (id: string, sesionId: string) => pedir<ResumenSesion>('GET', ruta`/pacientes/${id}/sesiones/${sesionId}`),
 
-  evolucion: (id: string) => pedir<Evolucion>('GET', `/pacientes/${id}/evolucion`),
-  conclusiones: (id: string) => pedir<Conclusion[]>('GET', `/pacientes/${id}/conclusiones`),
+  evolucion: (id: string) => pedir<Evolucion>('GET', ruta`/pacientes/${id}/evolucion`),
+  conclusiones: (id: string) => pedir<Conclusion[]>('GET', ruta`/pacientes/${id}/conclusiones`),
   crearConclusion: (id: string, datos: TextoConclusion & { publicar: boolean }) =>
-    pedir<Conclusion>('POST', `/pacientes/${id}/conclusiones`, datos),
+    pedir<Conclusion>('POST', ruta`/pacientes/${id}/conclusiones`, datos),
   editarConclusion: (id: string, conclusionId: string, datos: TextoConclusion) =>
-    pedir<Conclusion>('PUT', `/pacientes/${id}/conclusiones/${conclusionId}`, datos),
+    pedir<Conclusion>('PUT', ruta`/pacientes/${id}/conclusiones/${conclusionId}`, datos),
   publicarConclusion: (id: string, conclusionId: string) =>
-    pedir<Conclusion>('POST', `/pacientes/${id}/conclusiones/${conclusionId}/publicar`),
+    pedir<Conclusion>('POST', ruta`/pacientes/${id}/conclusiones/${conclusionId}/publicar`),
 
   miPanel: () => pedir<MiPanel>('GET', '/mi-panel'),
   miHistorial: () => pedir<MiHistorial>('GET', '/mi-panel/historial'),
-  miSesion: (sesionId: string) => pedir<ResumenSesion>('GET', `/mi-panel/sesiones/${sesionId}`),
+  miSesion: (sesionId: string) => pedir<ResumenSesion>('GET', ruta`/mi-panel/sesiones/${sesionId}`),
 };

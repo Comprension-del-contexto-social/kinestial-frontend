@@ -11,6 +11,22 @@ type MensajeMiddleware =
   | ({ tipo: 'muestra' } & Omit<MuestraInercial, 't'>)
   | { tipo: 'calibracion'; resultado: 'valida' | 'fallida'; causa?: string };
 
+const esTerna = (valor: unknown) => Array.isArray(valor) && valor.length === 3 && valor.every(Number.isFinite);
+
+/** Cualquier programa del equipo puede ocupar el puerto: lo que no cumple el protocolo se descarta. */
+export function leerMensaje(texto: unknown): MensajeMiddleware | null {
+  let m;
+  try {
+    m = JSON.parse(String(texto));
+  } catch {
+    return null;
+  }
+  if (m?.tipo === 'estado' || m?.tipo === 'calibracion') return m;
+  const muestraValida =
+    m?.tipo === 'muestra' && Number.isFinite(m.ms) && esTerna(m.acel) && esTerna(m.giro) && typeof m.mov === 'boolean';
+  return muestraValida ? m : null;
+}
+
 export type ResultadoSensor = { valida: true } | { valida: false; causa: string };
 
 const CAUSAS: Record<string, string> = { MOVIMIENTO: 'El sensor se movió durante la calibración.' };
@@ -28,7 +44,10 @@ export class Sensor {
   conectar() {
     this.cerrado = false;
     this.socket = new WebSocket(DIRECCION);
-    this.socket.onmessage = (evento) => this.recibir(JSON.parse(evento.data));
+    this.socket.onmessage = (evento) => {
+      const mensaje = leerMensaje(evento.data);
+      if (mensaje) this.recibir(mensaje);
+    };
     this.socket.onclose = () => {
       this.alCambiarEstado(false);
       this.responder?.({ valida: false, causa: 'Se perdió la conexión con el sensor.' });

@@ -15,16 +15,20 @@ export async function guardarYEnviar(sesion: SesionPendiente) {
 
 /**
  * Reenvía lo que quedó en el equipo. Repetir un envío es seguro: el identificador lo generó el
- * navegador y el backend no duplica una sesión que ya tiene (T6).
+ * navegador y el backend no duplica una sesión que ya tiene (T6). Las que midió otra persona en el
+ * mismo equipo se dejan: enviarlas ahora las registraría a nombre de quien ingresó.
  */
-export async function reenviarPendientes(): Promise<{ quedan: number; error: unknown }> {
+export async function reenviarPendientes(autor: string): Promise<{ quedan: number; ajenas: number; error: unknown }> {
   let error: unknown = null;
   for (const sesion of await listarPendientes()) {
+    if (sesion.autor !== autor) continue;
     try {
       await enviar(sesion);
     } catch (e) {
       error = e;
     }
   }
-  return { quedan: (await listarPendientes()).length, error };
+  const restantes = await listarPendientes();
+  const quedan = restantes.filter((s) => s.autor === autor).length;
+  return { quedan, ajenas: restantes.length - quedan, error };
 }

@@ -8,16 +8,15 @@ interface Props {
 }
 const { titulo, rol } = Astro.props;
 
-// La página solo puede conectarse a su propio origen y al sensor local. Sin esto, MediaPipe envía
-// métricas de uso a Google; no incluyen imágenes, pero ningún dato de una sesión debe salir (RNF-03).
-const CONEXIONES = "connect-src 'self' ws://127.0.0.1:8765";
+// La política completa está en astro.config.mjs, pero Astro solo la agrega al compilar. En desarrollo
+// se limita al menos a dónde puede conectarse la página.
 ---
 <!doctype html>
 <html lang="es-CL" data-rol={rol}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta http-equiv="Content-Security-Policy" content={CONEXIONES} />
+    {import.meta.env.DEV && <meta http-equiv="Content-Security-Policy" content={import.meta.env.CONEXIONES} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{titulo} · Kinestial</title>
   </head>

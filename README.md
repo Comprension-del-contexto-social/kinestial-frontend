@@ -6,10 +6,10 @@ Astro en modo estático, con islas de Preact y TypeScript. La especificación y 
 
 ## Puesta en marcha
 
-Requiere Node 22.12 o superior.
+Requiere Node 22.23.4 o superior.
 
 ```bash
-npm install
+npm ci                 # instala exactamente las versiones del package-lock.json
 npm run dev:simulado   # sin backend: API con datos ficticios en memoria y cámara simulada
 npm run dev            # con el backend en http://localhost:8080
 ```
@@ -52,4 +52,4 @@ Las variables de entorno están explicadas en `.env.example`.
 
 ## Privacidad
 
-La imagen de la cámara no sale del navegador ni se guarda. Una política de seguridad de contenido limita las conexiones de la página a su propio origen y al sensor local.
+La imagen de la cámara no sale del navegador ni se guarda. Una política de seguridad de contenido limita las conexiones de la página a su propio origen y al sensor local, y bloquea los scripts que no son del sitio.

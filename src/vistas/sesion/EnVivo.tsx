@@ -20,13 +20,14 @@ type Fase = 'lista' | 'capturando' | 'pausada' | 'guardando' | 'en-equipo' | 'si
 
 interface Props {
   ficha: Ficha;
+  autor: string;
   configuracion: ConfiguracionSesion;
   instrumentos: Instrumentos;
   alVolver: () => void;
 }
 
 /** P-07. Instrumento de captura: sobrio y con controles grandes. */
-export function EnVivo({ ficha, configuracion, instrumentos: i, alVolver }: Props) {
+export function EnVivo({ ficha, autor, configuracion, instrumentos: i, alVolver }: Props) {
   const { rango, repeticiones } = configuracion;
   const lienzo = useRef<HTMLCanvasElement>(null);
   const captura = useRef<Captura | null>(null);
@@ -120,7 +121,7 @@ export function EnVivo({ ficha, configuracion, instrumentos: i, alVolver }: Prop
     setFase('guardando');
     i.desvincular();
     try {
-      await guardarYEnviar({ sesionId, pacienteId: ficha.id, cuerpo });
+      await guardarYEnviar({ sesionId, autor, pacienteId: ficha.id, cuerpo });
       location.href = `/sesion/resumen?id=${ficha.id}&sesion=${sesionId}`;
     } catch (e) {
       setError(mensajeDe(e));

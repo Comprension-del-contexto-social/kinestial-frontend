@@ -5,6 +5,8 @@ import type { CuerpoSesion } from '@/dominio/tipos';
 
 export interface SesionPendiente {
   sesionId: string;
+  /** Quién midió. Solo esa persona puede enviarla: el backend firma la sesión con la cuenta abierta. */
+  autor: string;
   pacienteId: string;
   cuerpo: CuerpoSesion;
 }

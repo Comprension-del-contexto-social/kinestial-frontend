@@ -4,23 +4,23 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.23.4"
   },
   "scripts": {
-    "postinstall": "node scripts/preparar-mediapipe.mjs",
-    "dev": "astro dev",
-    "dev:simulado": "astro dev --config astro.simulado.config.mjs",
+    "modelos": "node scripts/preparar-mediapipe.mjs",
+    "dev": "npm run modelos && astro dev",
+    "dev:simulado": "npm run modelos && astro dev --config astro.simulado.config.mjs",
     "sensor:simulado": "node scripts/sensor-simulado.mjs",
-    "build": "astro build",
+    "build": "npm run modelos && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run"
   },
   "dependencies": {
-    "@astrojs/preact": "^6.1.0",
+    "@astrojs/preact": "^6.1.7",
     "@fontsource-variable/inter": "^6.0.1",
     "@mediapipe/tasks-vision": "^1.5.0",
-    "astro": "^7.4.1",
+    "astro": "^7.5.3",
     "chart.js": "^4.6.4",
     "lucide-preact": "^1.96.0",
     "preact": "^11.3.0"
@@ -32,5 +32,10 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "ws": "^8.23.4"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0",
+    "css-select": "^7.0.0"
   }
 }

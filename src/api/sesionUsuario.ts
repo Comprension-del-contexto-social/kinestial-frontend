@@ -6,7 +6,16 @@ export const INICIO: Record<Rol, string> = { ESPECIALISTA: '/pacientes', PACIENT
 let consulta: Promise<Usuario> | null = null;
 
 /** Las islas de una página comparten este módulo: se consulta una sola vez quién ingresó. */
-export const usuarioActual = () => (consulta ??= api.yo());
+export function usuarioActual(): Promise<Usuario> {
+  consulta ??= api.yo().catch((error) => {
+    consulta = null;
+    throw error;
+  });
+  return consulta;
+}
+
+/** Distingue a los especialistas que comparten un equipo. La API no entrega un identificador de cuenta. */
+export const autorDe = ({ nombre, especialidad, institucion }: Usuario) => [nombre, especialidad, institucion].join('|');
 
 /**
  * Manda a la persona a donde corresponde si no puede ver la página. Es solo comodidad de

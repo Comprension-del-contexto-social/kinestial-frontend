@@ -16,5 +16,13 @@ export function useCarga<T>(pedir: () => Promise<T>) {
   return { datos, error, recargar: cargar };
 }
 
-/** Las páginas son estáticas, así que el identificador viaja en la dirección: /paciente?id=... */
-export const parametro = (nombre: string) => new URLSearchParams(location.search).get(nombre) ?? '';
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+
+/**
+ * Las páginas son estáticas, así que el identificador viaja en la dirección: /paciente?id=...
+ * Cualquiera puede armar un enlace, por eso se ignora lo que no sea un identificador.
+ */
+export function parametro(nombre: string): string {
+  const valor = new URLSearchParams(location.search).get(nombre) ?? '';
+  return UUID.test(valor) ? valor : '';
+}
