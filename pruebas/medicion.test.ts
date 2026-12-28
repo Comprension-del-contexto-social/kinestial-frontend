@@ -41,6 +41,22 @@ describe('ángulo', () => {
   });
 });
 
+describe('ángulo mínimo', () => {
+  it.each([0, 2, 5])('coincide con la posición de partida aunque el movimiento sea lento (reposo de %i°)', (reposo) => {
+    const { puntos, duracionMs } = crearSerieSintetica(rodilla, { maximo: 95, reposo, velocidad: 30 });
+    const { metricas } = medirSerie(puntos, null, duracionMs, rodilla, { ...parametros, anguloReposo: reposo });
+    expect(Math.abs(metricas!.anguloMinimo - reposo)).toBeLessThan(0.5);
+  });
+
+  it('es el del regreso más bajo entre dos repeticiones', () => {
+    const angulos = [6, 6, 6, 20, 60, 60, 60, 20, 6, 1, 1, 1, 6, 20, 60, 60, 60, 20, 6, 6, 6];
+    const puntos = angulos.map((a, i) => fotogramaEn(i * 66, a, rodilla));
+    const { metricas } = medirSerie(puntos, null, 1400, rodilla, parametros);
+    expect(metricas!.repeticionesDetectadas).toBe(2);
+    expect(metricas!.anguloMinimo).toBeCloseTo(1, 0);
+  });
+});
+
 describe('repeticiones', () => {
   it('cuenta las diez del movimiento', () => {
     expect(medir({ maximo: 95 }).metricas!.repeticionesDetectadas).toBe(10);

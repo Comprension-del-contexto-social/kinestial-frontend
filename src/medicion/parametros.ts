@@ -1,7 +1,7 @@
 import type { ConfiguracionClinica, ParametrosCamara, ParametrosMedicion, Rango } from '@/dominio/tipos';
 
 /** Cambiar una fórmula o un valor fijo obliga a subir esta versión (RNF-07). */
-export const VERSION_ALGORITMO = '1.0.0';
+export const VERSION_ALGORITMO = '1.1.0';
 
 export const INCERTIDUMBRE = 5;
 export const ANCHO_SEGMENTO = 10;

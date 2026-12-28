@@ -18,6 +18,8 @@ export interface Repeticion {
   numero: number;
   /** Desde la posición de partida hasta el ángulo máximo: es el arco que se analiza. */
   faseDeIda: AnguloEnTiempo[];
+  /** Menor ángulo desde que terminó la repetición anterior (o empezó la captura) hasta que empezó esta. */
+  anguloDePartida: number;
 }
 
 /**
@@ -36,6 +38,7 @@ export class Medidor {
   private enRepeticion = false;
   private inicioFase = 0;
   private indiceMaximo = 0;
+  private anguloDePartida = 0;
   private finAnterior = 0;
 
   constructor(
@@ -76,6 +79,9 @@ export class Medidor {
       if (sobreReposo <= parametros.umbralInicioRepeticion) return;
       this.enRepeticion = true;
       this.inicioFase = this.buscarInicioFase(actual);
+      this.anguloDePartida = validos
+        .slice(this.finAnterior, actual + 1)
+        .reduce((menor, v) => Math.min(menor, v.angulo), Infinity);
       this.indiceMaximo = actual;
       return;
     }
@@ -85,7 +91,7 @@ export class Medidor {
 
     const numero = this.repeticiones.length + 1;
     const faseDeIda = validos.slice(this.inicioFase, this.indiceMaximo + 1);
-    this.repeticiones.push({ numero, faseDeIda });
+    this.repeticiones.push({ numero, faseDeIda, anguloDePartida: this.anguloDePartida });
     this.tramos.push(...detectarTramos(faseDeIda, numero, parametros));
     this.enRepeticion = false;
     this.finAnterior = actual;
@@ -119,7 +125,7 @@ export class Medidor {
     const angulos = this.validos.map((v) => v.angulo);
     // Sin repeticiones terminadas se informan los extremos de toda la captura.
     const maximos = fases.length ? fases.map((f) => f.fin.angulo) : angulos;
-    const minimos = fases.length ? fases.map((f) => f.inicio.angulo) : angulos;
+    const minimos = fases.length ? this.repeticiones.map((r) => r.anguloDePartida) : angulos;
     const grados = fases.reduce((suma, f) => suma + f.fin.angulo - f.inicio.angulo, 0);
     const segundos = fases.reduce((suma, f) => suma + f.fin.t - f.inicio.t, 0) / 1000;
 
