@@ -21,11 +21,14 @@ test('la cámara vuelve sola a mitad de la captura y la sesión se guarda con el
   await page.evaluate(() => window.camaras.enchufar('integrada'));
   await page.getByText('La cámara se reconectó. Si cambió de posición, finaliza').waitFor();
   await page.getByText('3 de 10').waitFor();
-  const { puntos, inercial, metricas } = await finalizar(page);
+  const { puntos, inercial, metricas, parametros, reconstruccion } = await finalizar(page);
 
-  const lapso = mayorLapso(puntos);
-  expect(lapso).toBeGreaterThan(1000);
-  expect(metricas.senalPerdida).toBeCloseTo((lapso / metricas.duracionMs) * 100, 0);
+  expect(mayorLapso(puntos)).toBeGreaterThan(1000);
+  // Además del corte provocado, un equipo cargado puede tener otros: cuentan todos.
+  const validos = reconstruccion.filter((f: { valido: boolean }) => f.valido).map((f: { t: number }) => f.t);
+  const cortes = validos.slice(1).map((t: number, i: number) => t - validos[i]).filter((l: number) => l > parametros.corteSenalMs);
+  const perdida = cortes.reduce((suma: number, l: number) => suma + l, 0);
+  expect(Math.abs(metricas.senalPerdida - (perdida / metricas.duracionMs) * 100)).toBeLessThan(0.1);
   expect(puntos.every((p: { t: number }, i: number) => i === 0 || p.t > puntos[i - 1].t), 'el tiempo no retrocede').toBe(true);
   expect(mayorLapso(inercial), 'el sensor no se interrumpió').toBeLessThan(500);
   expect(metricas.anguloMaximo).toBeGreaterThan(93);
