@@ -4,7 +4,7 @@
   "exclude": ["dist", "public"],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "react",
+    "jsxImportSource": "preact",
     "paths": { "@/*": ["./src/*"] }
   }
 }

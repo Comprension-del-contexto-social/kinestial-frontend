@@ -25,10 +25,10 @@ export function ArcoMovimiento({ angulo, rango, tramos }: Props) {
   return (
     <div className="pila-corta">
       <svg viewBox="0 0 320 190" role="img" aria-label={descripcion} fill="none">
-        <path d={arco(0, 180, 112)} stroke="var(--pagina)" strokeWidth="24" />
-        <path d={arco(rango.minimo, rango.maximo, 134)} stroke="var(--marca)" strokeWidth="8" />
+        <path d={arco(0, 180, 112)} stroke="var(--pagina)" stroke-width="24" />
+        <path d={arco(rango.minimo, rango.maximo, 134)} stroke="var(--marca)" stroke-width="8" />
         {tramos.map((t) => (
-          <path key={t.desde} d={arco(t.desde, t.hasta, 112)} stroke="var(--tramo)" strokeWidth="24" />
+          <path key={t.desde} d={arco(t.desde, t.hasta, 112)} stroke="var(--tramo)" stroke-width="24" />
         ))}
         {angulo !== null && (
           <>
@@ -37,11 +37,11 @@ export function ArcoMovimiento({ angulo, rango, tramos }: Props) {
               fill="var(--secundario)"
               opacity="0.35"
             />
-            <path d={`M ${CENTRO.x} ${CENTRO.y} L ${punto(angulo, 124)}`} stroke="var(--texto)" strokeWidth="4" />
+            <path d={`M ${CENTRO.x} ${CENTRO.y} L ${punto(angulo, 124)}`} stroke="var(--texto)" stroke-width="4" />
           </>
         )}
         <circle cx={CENTRO.x} cy={CENTRO.y} r="8" fill="var(--texto)" />
-        <g fill="var(--texto-secundario)" fontSize="16" textAnchor="middle">
+        <g fill="var(--texto-secundario)" font-size="16" text-anchor="middle">
           <text x="42" y="182">0°</text>
           <text x="160" y="16">90°</text>
           <text x="278" y="182">180°</text>

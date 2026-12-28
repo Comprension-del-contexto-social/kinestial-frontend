@@ -1,6 +1,6 @@
 ---
 // Marco común de las dos vistas. Es HTML estático: aparece antes de que cargue ninguna isla.
-import { ChevronRight, House, TrendingUp, Users } from 'lucide-react';
+import { ChevronRight, House, TrendingUp, Users } from 'lucide-preact';
 import { FechaHoy, Salir, SesionesPendientes, TarjetaUsuario } from '@/componentes/Marco';
 import type { Rol } from '@/dominio/tipos';
 import Base from './Base.astro';
@@ -29,7 +29,7 @@ const menu = MENU[rol];
   <div class="aplicacion">
     <aside class="lateral">
       <Logo href={menu[0].href} />
-      <div class="tarjeta-usuario"><TarjetaUsuario client:only="react" rol={rol} /></div>
+      <div class="tarjeta-usuario"><TarjetaUsuario client:only="preact" rol={rol} /></div>
       <nav aria-label="Principal">
         {menu.map(({ nombre, href, Icono }) => (
           <a href={href} aria-current={href === seccion ? 'page' : undefined}>
@@ -37,7 +37,7 @@ const menu = MENU[rol];
           </a>
         ))}
       </nav>
-      <div class="pie"><Salir client:only="react" /></div>
+      <div class="pie"><Salir client:only="preact" /></div>
     </aside>
     <div>
       <header class="cabecera">
@@ -47,10 +47,10 @@ const menu = MENU[rol];
           {desde && <><a href={desde.href}>{desde.nombre}</a><ChevronRight size={16} aria-hidden="true" /></>}
           <span aria-current="page">{titulo}</span>
         </div>
-        <FechaHoy client:only="react" />
+        <FechaHoy client:only="preact" />
       </header>
       <main class="contenido pila">
-        {rol === 'ESPECIALISTA' && <SesionesPendientes client:only="react" />}
+        {rol === 'ESPECIALISTA' && <SesionesPendientes client:only="preact" />}
         <slot />
       </main>
     </div>

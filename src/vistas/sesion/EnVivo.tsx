@@ -1,5 +1,5 @@
-import { Activity, Camera, CloudOff } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Activity, Camera, CloudOff } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { mensajeDe } from '@/api/cliente';
 import { Captura } from '@/captura/captura';
 import { guardarYEnviar } from '@/captura/envio';
@@ -86,10 +86,10 @@ export function EnVivo({ ficha, configuracion, instrumentos: i, alVolver }: Prop
         nueva.agregarPuntos(p, marca);
         const fotogramas = nueva.medidor.reconstruccion;
         const ultimo = fotogramas.at(-1);
-        if (nueva.pausada || !p || !ultimo) return;
+        if (nueva.pausada || !p || !ultimo || !lienzo.current) return;
         if (ultimo.valido) marcas.current.camara = marca;
         setAngulo(ultimo.angulo);
-        dibujarReconstruccion(lienzo.current!, fotogramas, fotogramas.length - 1, ficha, camara.parametros, rango.maximo);
+        dibujarReconstruccion(lienzo.current, fotogramas, fotogramas.length - 1, ficha, camara.parametros, rango.maximo);
       },
       muestra: (m, marca) => {
         marcas.current.sensor = marca;

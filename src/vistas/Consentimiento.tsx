@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { Aviso, Espera } from '@/componentes/basicos';
 import { CamposConsentimiento, consentimientoVacio, paraEnviar, rutTerceroValido } from '@/componentes/CamposConsentimiento';

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { FotogramaPuntos, MovimientoSeguido, MuestraInercial, ParametrosCamara } from '@/dominio/tipos';
 import { evaluarCalibracion, puntosNoVisibles, type ResultadoCalibracion } from '@/medicion/calibracion';
 import { CALIBRACION } from '@/medicion/parametros';

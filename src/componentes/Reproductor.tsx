@@ -1,5 +1,5 @@
-import { Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play } from 'lucide-preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { dibujarReconstruccion } from '@/dibujo/reconstruccion';
 import type { ResumenSesion } from '@/dominio/tipos';
 import { ArcoMovimiento } from './ArcoMovimiento';
@@ -66,13 +66,13 @@ export function Reproductor({ sesion }: { sesion: ResumenSesion }) {
           <input
             type="range"
             aria-label="Momento de la sesión"
-            style={{ flex: 1, minWidth: 0, minHeight: 44, accentColor: 'var(--texto-marca)' }}
+            style={{ flex: 1, minWidth: '0', minHeight: '44px', accentColor: 'var(--texto-marca)' }}
             min={0}
             max={reconstruccion.length - 1}
             value={indice}
-            onChange={(e) => {
+            onInput={(e) => {
               setReproduciendo(false);
-              setIndice(Number(e.target.value));
+              setIndice(Number(e.currentTarget.value));
             }}
           />
         </div>

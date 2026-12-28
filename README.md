@@ -2,7 +2,7 @@
 
 Web de Kinestial, la plataforma para el seguimiento cuantitativo del rango de movimiento en rehabilitación. Contiene las vistas del especialista y del paciente, y la captura del movimiento con la cámara.
 
-Astro en modo estático, con islas de React y TypeScript. La especificación y el diseño técnico están en [`kinestial-docs`](https://github.com/Comprension-del-contexto-social/kinestial-docs).
+Astro en modo estático, con islas de Preact y TypeScript. La especificación y el diseño técnico están en [`kinestial-docs`](https://github.com/Comprension-del-contexto-social/kinestial-docs).
 
 ## Puesta en marcha
 

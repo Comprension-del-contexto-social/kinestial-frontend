@@ -1,5 +1,5 @@
 import { CategoryScale, Chart, Filler, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'preact/hooks';
 import { color } from '@/dibujo/colores';
 import { formatearFecha, formatearFechaCorta } from '@/dominio/formato';
 import type { PuntoEvolucion, Rango } from '@/dominio/tipos';
@@ -76,7 +76,7 @@ export function GraficoEvolucion({ puntos, rango, conBasal }: Props) {
 
   return (
     <div className="pila-media">
-      <div style={{ height: 300, position: 'relative' }}>
+      <div style={{ height: '300px', position: 'relative' }}>
         <canvas ref={lienzo} role="img" aria-label="Ángulo máximo por sesión. Los mismos valores están en la lista de sesiones." />
       </div>
       <ul className="leyenda">

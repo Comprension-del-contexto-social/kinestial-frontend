@@ -17,20 +17,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.0",
+    "@astrojs/preact": "^6.1.0",
     "@fontsource-variable/inter": "^6.0.1",
     "@mediapipe/tasks-vision": "^1.5.0",
     "astro": "^7.4.1",
     "chart.js": "^4.6.4",
-    "lucide-react": "^1.96.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "lucide-preact": "^1.96.0",
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "fake-indexeddb": "^6.2.9",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",

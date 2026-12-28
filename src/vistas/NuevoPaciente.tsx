@@ -1,5 +1,5 @@
-import { Printer } from 'lucide-react';
-import { useState, type SubmitEvent } from 'react';
+import { Printer } from 'lucide-preact';
+import { useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { Aviso, Campo, Opciones } from '@/componentes/basicos';
 import { CamposConsentimiento, consentimientoVacio, paraEnviar, rutTerceroValido } from '@/componentes/CamposConsentimiento';
@@ -81,23 +81,23 @@ export default function NuevoPaciente() {
         <section className="tarjeta pila-media">
           <h2>Identificación</h2>
           <Campo etiqueta="Nombre completo">
-            <input required autoComplete="off" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <input required autoComplete="off" value={nombre} onInput={(e) => setNombre(e.currentTarget.value)} />
           </Campo>
           <Campo etiqueta="RUT" ayuda="Por ejemplo, 12.345.678-5" error={rut && !esRutValido(rut) ? 'El dígito verificador no coincide.' : null}>
-            <input required autoComplete="off" value={rut} onChange={(e) => setRut(e.target.value)} onBlur={() => setRut(formatearRut(rut))} />
+            <input required autoComplete="off" value={rut} onInput={(e) => setRut(e.currentTarget.value)} onBlur={() => setRut(formatearRut(rut))} />
           </Campo>
           <p className="chico secundario">Los datos de identificación se guardan separados de los registros de movimiento.</p>
         </section>
         <section className="tarjeta pila-media">
           <h2>Contexto clínico</h2>
           <Campo etiqueta="Movimiento en tratamiento" ayuda="Cada ficha sigue un solo movimiento.">
-            <select value={movimiento} onChange={(e) => setMovimiento(Number(e.target.value))}>
+            <select value={movimiento} onChange={(e) => setMovimiento(Number(e.currentTarget.value))}>
               {MOVIMIENTOS.map((m, i) => <option key={m.nombre} value={i}>{m.nombre}</option>)}
             </select>
           </Campo>
           <Opciones titulo="Lado" valor={lado} opciones={[{ valor: 'DERECHO', nombre: 'Derecho' }, { valor: 'IZQUIERDO', nombre: 'Izquierdo' }]} alCambiar={setLado} />
           <Campo etiqueta="Motivo de derivación y observaciones">
-            <textarea required rows={3} value={contexto} onChange={(e) => setContexto(e.target.value)} />
+            <textarea required rows={3} value={contexto} onInput={(e) => setContexto(e.currentTarget.value)} />
           </Campo>
         </section>
       </div>

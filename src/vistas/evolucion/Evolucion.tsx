@@ -1,5 +1,5 @@
-import { PenLine } from 'lucide-react';
-import { useState } from 'react';
+import { PenLine } from 'lucide-preact';
+import { useState } from 'preact/hooks';
 import { api } from '@/api/cliente';
 import { usuarioActual } from '@/api/sesionUsuario';
 import { Aviso, ChipVariacion, Espera, ListaTramos, ValorConIncertidumbre } from '@/componentes/basicos';

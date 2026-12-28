@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { Aviso, Campo, Opciones } from '@/componentes/basicos';
 import { Indicaciones, NotaAdherida, TarjetaConclusion } from '@/componentes/TarjetaConclusion';
@@ -62,10 +62,10 @@ export function PanelConclusion({ pacienteId, usuario, borrador, delEncargado, a
       <form className="pila" onSubmit={(e: SubmitEvent) => { e.preventDefault(); guardar(true); }}>
         <h1 id="titulo-conclusion">Registrar conclusión</h1>
         <Campo etiqueta="Qué se observó">
-          <textarea rows={4} value={observacion} onChange={(e) => setObservacion(e.target.value)} />
+          <textarea rows={4} value={observacion} onInput={(e) => setObservacion(e.currentTarget.value)} />
         </Campo>
         <Campo etiqueta="Qué trabajar hasta la próxima sesión">
-          <textarea rows={4} value={indicaciones} onChange={(e) => setIndicaciones(e.target.value)} />
+          <textarea rows={4} value={indicaciones} onInput={(e) => setIndicaciones(e.currentTarget.value)} />
         </Campo>
         {delEncargado && (
           <Opciones

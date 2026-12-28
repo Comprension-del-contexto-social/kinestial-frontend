@@ -1,5 +1,5 @@
-import { UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { UserPlus } from 'lucide-preact';
+import { useState } from 'preact/hooks';
 import { api } from '@/api/cliente';
 import { Campo, Espera } from '@/componentes/basicos';
 import { useCarga } from '@/componentes/useCarga';
@@ -59,7 +59,7 @@ export default function Pacientes() {
       </div>
       <section className="tarjeta pila">
         <Campo etiqueta="Buscar por nombre">
-          <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+          <input type="search" value={busqueda} onInput={(e) => setBusqueda(e.currentTarget.value)} />
         </Campo>
         {visibles.length === 0 ? (
           <p className="secundario">{busqueda ? 'Ningún paciente coincide con la búsqueda.' : 'Aún no hay pacientes registrados.'}</p>

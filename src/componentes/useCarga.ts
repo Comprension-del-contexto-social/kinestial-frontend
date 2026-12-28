@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'preact/hooks';
 import { mensajeDe } from '@/api/cliente';
 
 /** Pide datos al montar la vista. `datos` es null mientras cargan o si hubo un error. */

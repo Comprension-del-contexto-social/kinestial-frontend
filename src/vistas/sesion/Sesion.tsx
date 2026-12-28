@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'preact/hooks';
 import { api } from '@/api/cliente';
 import { CAMARA_SIMULADA, useInstrumentos } from '@/captura/useInstrumentos';
 import { Aviso, Espera } from '@/componentes/basicos';

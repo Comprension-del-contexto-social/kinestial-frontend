@@ -43,7 +43,11 @@ function tokenCsrf(): string {
 async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
   const cabeceras: Record<string, string> = {};
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
-  if (metodo !== 'GET') cabeceras['X-XSRF-TOKEN'] = tokenCsrf();
+  if (metodo !== 'GET') {
+    // Quien ingresa muy rápido puede adelantarse a la consulta que deja la cookie: se pide de nuevo.
+    if (!tokenCsrf()) await fetch('/api/autenticacion/yo').catch(() => {});
+    cabeceras['X-XSRF-TOKEN'] = tokenCsrf();
+  }
 
   let respuesta: Response;
   try {

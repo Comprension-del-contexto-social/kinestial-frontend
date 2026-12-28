@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { usuarioActual } from '@/api/sesionUsuario';
 import { Aviso, Campo } from '@/componentes/basicos';
@@ -56,20 +56,20 @@ export default function Activacion() {
       {paso === 1 ? (
         <>
           <Campo etiqueta="RUT" ayuda="Por ejemplo, 12.345.678-5">
-            <input required autoComplete="username" value={rut} onChange={(e) => setRut(e.target.value)} onBlur={() => setRut(formatearRut(rut))} />
+            <input required autoComplete="username" value={rut} onInput={(e) => setRut(e.currentTarget.value)} onBlur={() => setRut(formatearRut(rut))} />
           </Campo>
           <Campo etiqueta="Credencial de activación" ayuda="Es el código que te entregó tu especialista. Se usa una sola vez.">
-            <input required autoComplete="off" autoCapitalize="none" spellCheck={false} value={credencial} onChange={(e) => setCredencial(e.target.value)} />
+            <input required autoComplete="off" autoCapitalize="none" spellcheck={false} value={credencial} onInput={(e) => setCredencial(e.currentTarget.value)} />
           </Campo>
           <button className="boton boton-primario">Continuar</button>
         </>
       ) : (
         <>
           <Campo etiqueta="Contraseña" ayuda="8 caracteres o más.">
-            <input required type="password" minLength={8} autoComplete="new-password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
+            <input required type="password" minLength={8} autoComplete="new-password" value={contrasena} onInput={(e) => setContrasena(e.currentTarget.value)} />
           </Campo>
           <Campo etiqueta="Confirma tu contraseña">
-            <input required type="password" autoComplete="new-password" value={repetida} onChange={(e) => setRepetida(e.target.value)} />
+            <input required type="password" autoComplete="new-password" value={repetida} onInput={(e) => setRepetida(e.currentTarget.value)} />
           </Campo>
           <button className="boton boton-primario">Activar mi cuenta</button>
         </>

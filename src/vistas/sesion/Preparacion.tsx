@@ -1,5 +1,5 @@
-import { Circle, CircleCheck, CirclePlay, Link2, SlidersHorizontal } from 'lucide-react';
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { Circle, CircleCheck, CirclePlay, Link2, SlidersHorizontal } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import type { Instrumentos } from '@/captura/useInstrumentos';
 import { Aviso, Campo } from '@/componentes/basicos';
@@ -44,8 +44,9 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
   useEffect(() => {
     if (i.estadoCamara !== 'vinculada') return;
     let id = requestAnimationFrame(function dibujar() {
-      if (i.camara.current) {
-        dibujarEncuadre(lienzo.current!, i.ultimosPuntos.current, ficha, i.camara.current.parametros);
+      // Al pasar a P-07 puede quedar un último cuadro pendiente, con el lienzo ya fuera de la página.
+      if (i.camara.current && lienzo.current) {
+        dibujarEncuadre(lienzo.current, i.ultimosPuntos.current, ficha, i.camara.current.parametros);
       }
       id = requestAnimationFrame(dibujar);
     });
@@ -94,30 +95,30 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
             <div><dt>Movimiento</dt><dd>{definicion.nombre}</dd></div>
           </dl>
           <Campo etiqueta="Repeticiones">
-            <input type="number" required min={1} max={50} value={repeticiones} onChange={(e) => setRepeticiones(e.target.value)} />
+            <input type="number" required min={1} max={50} value={repeticiones} onInput={(e) => setRepeticiones(e.currentTarget.value)} />
           </Campo>
           <fieldset className="pila-corta">
             <legend>Rango objetivo (criterio de alta)</legend>
             <div className="columnas" style={{ gridTemplateColumns: '1fr 1fr' }}>
               <Campo etiqueta="Mínimo (°)">
-                <input type="number" required min={0} max={180} value={minimo} onChange={(e) => setMinimo(e.target.value)} />
+                <input type="number" required min={0} max={180} value={minimo} onInput={(e) => setMinimo(e.currentTarget.value)} />
               </Campo>
               <Campo etiqueta="Máximo (°)">
-                <input type="number" required min={0} max={180} value={maximo} onChange={(e) => setMaximo(e.target.value)} />
+                <input type="number" required min={0} max={180} value={maximo} onInput={(e) => setMaximo(e.currentTarget.value)} />
               </Campo>
             </div>
           </fieldset>
           <div className="columnas" style={{ gridTemplateColumns: '1fr 1fr' }}>
             <Campo etiqueta="Resolución">
               <select value={resolucion} onChange={(e) => {
-                const [ancho, alto] = e.target.value.split('x').map(Number);
+                const [ancho, alto] = e.currentTarget.value.split('x').map(Number);
                 cambiarCamara({ ...camara, ancho, alto });
               }}>
                 {resoluciones.map((r) => <option key={r} value={r}>{r.replace('x', ' × ')}</option>)}
               </select>
             </Campo>
             <Campo etiqueta="Fotogramas por segundo">
-              <select value={camara.fps} onChange={(e) => cambiarCamara({ ...camara, fps: Number(e.target.value) })}>
+              <select value={camara.fps} onChange={(e) => cambiarCamara({ ...camara, fps: Number(e.currentTarget.value) })}>
                 {FRECUENCIAS.map((f) => <option key={f}>{f}</option>)}
               </select>
             </Campo>

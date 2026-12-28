@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { Aviso, ChipVariacion, Espera, ListaTramos, ValorConIncertidumbre } from '@/componentes/basicos';
 import { GraficoEvolucion } from '@/componentes/GraficoEvolucion';

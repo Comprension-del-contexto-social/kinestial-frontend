@@ -45,10 +45,10 @@ export function CamposConsentimiento({ datos, alCambiar }: Props) {
     <div className="pila-media">
       <div className="columnas">
         <Campo etiqueta="Fecha">
-          <input type="date" required max={hoyParaCampo()} value={datos.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
+          <input type="date" required max={hoyParaCampo()} value={datos.fecha} onChange={(e) => cambiar({ fecha: e.currentTarget.value })} />
         </Campo>
         <Campo etiqueta="Modalidad">
-          <select value={datos.modalidad} onChange={(e) => cambiar({ modalidad: e.target.value as DatosConsentimiento['modalidad'] })}>
+          <select value={datos.modalidad} onChange={(e) => cambiar({ modalidad: e.currentTarget.value as DatosConsentimiento['modalidad'] })}>
             <option value="ESCRITO">Escrito</option>
             <option value="DIGITAL">Digital</option>
           </select>
@@ -63,18 +63,18 @@ export function CamposConsentimiento({ datos, alCambiar }: Props) {
       {datos.titular === 'TERCERO' && (
         <div className="columnas">
           <Campo etiqueta="Nombre del tercero">
-            <input required value={tercero.nombre} onChange={(e) => cambiarTercero({ nombre: e.target.value })} />
+            <input required value={tercero.nombre} onInput={(e) => cambiarTercero({ nombre: e.currentTarget.value })} />
           </Campo>
           <Campo etiqueta="RUT del tercero" error={tercero.rut && !rutTerceroValido(datos) ? 'El dígito verificador no coincide.' : null}>
-            <input required value={tercero.rut} onChange={(e) => cambiarTercero({ rut: e.target.value })} onBlur={() => cambiarTercero({ rut: formatearRut(tercero.rut) })} />
+            <input required value={tercero.rut} onInput={(e) => cambiarTercero({ rut: e.currentTarget.value })} onBlur={() => cambiarTercero({ rut: formatearRut(tercero.rut) })} />
           </Campo>
           <Campo etiqueta="Vínculo con el paciente">
-            <input required value={tercero.relacion} onChange={(e) => cambiarTercero({ relacion: e.target.value })} />
+            <input required value={tercero.relacion} onInput={(e) => cambiarTercero({ relacion: e.currentTarget.value })} />
           </Campo>
         </div>
       )}
       <label className="opcion">
-        <input type="checkbox" required checked={datos.incluyeCamara} onChange={(e) => cambiar({ incluyeCamara: e.target.checked })} />
+        <input type="checkbox" required checked={datos.incluyeCamara} onChange={(e) => cambiar({ incluyeCamara: e.currentTarget.checked })} />
         El consentimiento incluye el uso de cámara durante las sesiones.
       </label>
       <p className="chico secundario">No se guarda video: solo los puntos y ángulos del movimiento.</p>

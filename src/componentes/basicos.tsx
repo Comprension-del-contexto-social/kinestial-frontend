@@ -1,5 +1,6 @@
-import { Info } from 'lucide-react';
-import { useId, type ReactElement, type ReactNode, cloneElement } from 'react';
+import { Info } from 'lucide-preact';
+import { type ComponentChildren, type VNode, cloneElement } from 'preact';
+import { useId } from 'preact/hooks';
 import type { MedicionAngular, TramoAgrupado, VariacionAngular } from '@/dominio/tipos';
 
 /** Única forma de mostrar un ángulo medido: siempre con su margen (RNF-01). */
@@ -31,7 +32,7 @@ export function ListaTramos({ tramos, total }: { tramos: TramoAgrupado[]; total:
   );
 }
 
-export function Aviso({ children }: { children: ReactNode }) {
+export function Aviso({ children }: { children: ComponentChildren }) {
   return (
     <div className="aviso" role="status">
       <Info size={20} aria-hidden="true" />
@@ -56,7 +57,7 @@ interface PropsCampo {
   ayuda?: string;
   error?: string | null;
   /** Un input, select o textarea. */
-  children: ReactElement<Record<string, unknown>>;
+  children: VNode<Record<string, unknown>>;
 }
 
 /** Une la etiqueta, la ayuda y el error con su control, para que un lector de pantalla los lea juntos. */

@@ -1,5 +1,5 @@
-import { LogOut } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { LogOut } from 'lucide-preact';
+import { useEffect, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { exigirRol } from '@/api/sesionUsuario';
 import { listarPendientes } from '@/captura/almacenLocal';

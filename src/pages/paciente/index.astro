@@ -3,5 +3,5 @@ import Aplicacion from '@/layouts/Aplicacion.astro';
 import Vista from '@/vistas/evolucion/Evolucion';
 ---
 <Aplicacion titulo="Evolución" rol="ESPECIALISTA" seccion="/pacientes" desde={{ nombre: 'Pacientes', href: '/pacientes' }}>
-  <Vista client:only="react" />
+  <Vista client:only="preact" />
 </Aplicacion>

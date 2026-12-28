@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { INICIO, usuarioActual } from '@/api/sesionUsuario';
 import { Aviso, Campo } from '@/componentes/basicos';
@@ -38,10 +38,10 @@ export default function Acceso() {
       </div>
       {error && <Aviso>{error}</Aviso>}
       <Campo etiqueta="RUT" ayuda="Por ejemplo, 12.345.678-5">
-        <input required autoComplete="username" value={rut} onChange={(e) => setRut(e.target.value)} onBlur={() => setRut(formatearRut(rut))} />
+        <input required autoComplete="username" value={rut} onInput={(e) => setRut(e.currentTarget.value)} onBlur={() => setRut(formatearRut(rut))} />
       </Campo>
       <Campo etiqueta="Contraseña">
-        <input required type="password" autoComplete="current-password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
+        <input required type="password" autoComplete="current-password" value={contrasena} onInput={(e) => setContrasena(e.currentTarget.value)} />
       </Campo>
       <button className="boton boton-primario" disabled={enviando}>Ingresar</button>
       <a className="boton" href="/activar">Activar mi cuenta</a>
