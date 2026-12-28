@@ -141,7 +141,8 @@ export const DANIELA = '22.222.222-2';
 export const ANA = '33.333.333-3';
 
 export async function ingresar(page: Page, rut: string, contrasena = 'kinestial') {
-  // Con una sesión abierta, el ingreso redirige.
+  // Se sale antes de borrar la sesión: si no, la página anterior redirige sola y corta la navegación.
+  await page.goto('/favicon.svg');
   await page.context().clearCookies();
   await page.goto('/');
   await page.getByLabel('RUT', { exact: true }).fill(rut);
