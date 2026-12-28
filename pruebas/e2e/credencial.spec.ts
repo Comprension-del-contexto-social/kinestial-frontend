@@ -99,7 +99,12 @@ test('la encargada restablece el acceso de quien olvidó su contraseña', async 
   const aparte = await (await browser.newContext({ baseURL: 'http://localhost:4390', locale: 'es-CL' })).newPage();
   await activar(aparte, nueva, rut, 'corta');
   await expect(aparte.getByText('Tu cuenta está activa')).toHaveCount(0);
-  await activar(aparte, nueva, rut, 'otra-clave-7');
+  // Tras un rechazo, en la misma página basta con escribir una válida.
+  await activar(aparte, nueva, rut, 'Kinestial123');
+  await aparte.getByText('La contraseña debe contener al menos 8 caracteres').waitFor();
+  await aparte.getByLabel('Contraseña', { exact: true }).fill('Kinestial123@1');
+  await aparte.getByLabel('Confirma').fill('Kinestial123@1');
+  await boton(aparte, 'Activar mi cuenta').click();
   await aparte.getByText('Tu cuenta está activa').waitFor();
 
   await paciente.reload();
@@ -108,5 +113,5 @@ test('la encargada restablece el acceso de quien olvidó su contraseña', async 
   await paciente.getByLabel('Contraseña').fill('secreta123');
   await boton(paciente, 'Ingresar').click();
   await paciente.getByText('RUT o contraseña incorrectos.').waitFor();
-  await ingresar(paciente, rut, 'otra-clave-7');
+  await ingresar(paciente, rut, 'Kinestial123@1');
 });

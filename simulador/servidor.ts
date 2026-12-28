@@ -353,7 +353,10 @@ function activar({ rut, credencial, contrasena }: any) {
   const p = pacientes.find((x) => x.cuenta.rut === rut);
   const guardada = p?.credencial;
   const vigente = guardada && guardada.valor === credencial && Date.parse(guardada.expiraEn) > Date.now();
-  if (!p || !vigente || !(contrasena?.length >= 8)) {
+  if (!(contrasena?.length >= 8) || new Set(contrasena).size < 4 || /^(contraseña|kinestial|12345678)\d*$/i.test(contrasena)) {
+    throw invalido('La contraseña debe contener al menos 8 caracteres, con 4 letras o números distintos. No puede incluir tu RUT ni ser solo una palabra o secuencia común, aunque termine en números, como "contraseña1" o "12345678".');
+  }
+  if (!p || !vigente) {
     throw new Rechazo(400, 'ACTIVACION_RECHAZADA', 'No fue posible activar la cuenta.');
   }
   p.cuenta.contrasena = contrasena;

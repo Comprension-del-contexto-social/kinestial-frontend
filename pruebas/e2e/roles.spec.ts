@@ -70,6 +70,10 @@ test('activación: cada error se explica y no se pierde lo escrito', async ({ pa
   await page.getByText('el dígito verificador no coincide').waitFor();
   await page.getByLabel('RUT', { exact: true }).fill('12.345.678-5');
   await boton(page, 'Continuar').click();
+  await page.getByLabel('Contraseña', { exact: true }).fill('contraseña1');
+  await page.getByLabel('Confirma').fill('contraseña1');
+  await boton(page, 'Activar mi cuenta').click();
+  await page.getByText('La contraseña debe contener al menos 8 caracteres').waitFor();
   await page.getByLabel('Contraseña', { exact: true }).fill('rodilla-azul');
   await page.getByLabel('Confirma').fill('rodilla-roja');
   await boton(page, 'Activar mi cuenta').click();

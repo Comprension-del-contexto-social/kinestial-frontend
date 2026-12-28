@@ -4,6 +4,11 @@ import { usuarioActual } from '@/api/sesionUsuario';
 import { Aviso, Campo } from '@/componentes/basicos';
 import { esRutValido, formatearRut, normalizarRut } from '@/dominio/rut';
 
+/** Los mismos requisitos que comprueba el backend. */
+const REQUISITOS =
+  'Debe contener al menos 8 caracteres, con 4 letras o números distintos. ' +
+  'No puede incluir tu RUT ni ser solo una palabra o secuencia común, aunque termine en números, como "contraseña1" o "12345678".';
+
 /** P-02. Tres pasos: credencial, contraseña y confirmación. */
 export default function Activacion() {
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
@@ -68,7 +73,7 @@ export default function Activacion() {
         </>
       ) : (
         <>
-          <Campo etiqueta="Contraseña" ayuda="8 caracteres o más.">
+          <Campo etiqueta="Contraseña" ayuda={REQUISITOS}>
             <input required type="password" minLength={8} autoComplete="new-password" value={contrasena} onInput={(e) => setContrasena(e.currentTarget.value)} />
           </Campo>
           <Campo etiqueta="Confirma tu contraseña">
