@@ -33,7 +33,8 @@ export class Medidor {
   readonly tramos: Tramo[] = [];
 
   private readonly definicion;
-  private readonly crudos: number[] = [];
+  /** Ángulos sin suavizar desde el último corte de señal. */
+  private crudos: number[] = [];
   private readonly validos: AnguloEnTiempo[] = [];
   private enRepeticion = false;
   private inicioFase = 0;
@@ -57,6 +58,9 @@ export class Medidor {
 
     let angulo: number | null = null;
     if (valido) {
+      // Tras un corte se empieza de nuevo: promediar con lo anterior inventaría ángulos intermedios.
+      const previo = this.validos[this.validos.length - 1];
+      if (previo && fotograma.t - previo.t > parametros.corteSenalMs) this.crudos = [];
       this.crudos.push(calcularAngulo(vertices, definicion.referencia));
       const ventana = this.crudos.slice(-parametros.ventanaSuavizado);
       angulo = redondear(ventana.reduce((suma, a) => suma + a, 0) / ventana.length, 2);
@@ -108,11 +112,12 @@ export class Medidor {
     return masBajo;
   }
 
-  /** Lapsos de más de 200 ms entre fotogramas válidos, como porcentaje de la captura. */
+  /** Lapsos de más de 200 ms sin un fotograma válido, también al empezar y al terminar, como porcentaje de la captura. */
   private senalPerdida(duracionMs: number): number {
+    const instantes = [0, ...this.validos.map((v) => v.t), duracionMs];
     let perdida = 0;
-    for (let i = 1; i < this.validos.length; i++) {
-      const lapso = this.validos[i].t - this.validos[i - 1].t;
+    for (let i = 1; i < instantes.length; i++) {
+      const lapso = instantes[i] - instantes[i - 1];
       if (lapso > this.parametros.corteSenalMs) perdida += lapso;
     }
     return duracionMs > 0 ? (perdida / duracionMs) * 100 : 0;

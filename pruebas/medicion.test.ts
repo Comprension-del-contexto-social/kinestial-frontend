@@ -106,6 +106,20 @@ describe('señal perdida', () => {
     expect(metricas!.senalPerdida).toBeGreaterThan(10);
   });
 
+  it('cuenta también lo que se perdió al empezar y al terminar', () => {
+    const { puntos, duracionMs } = crearSerieSintetica(rodilla, { maximo: 95, repeticiones: 2 });
+    const perdida = (serie: typeof puntos) => medirSerie(serie, null, duracionMs, rodilla, parametros).metricas!.senalPerdida;
+    const mitad = duracionMs / 2;
+    expect(perdida(puntos.filter((f) => f.t < mitad)), 'salió y no volvió').toBeCloseTo(50, -1);
+    expect(perdida(puntos.filter((f) => f.t > mitad)), 'llegó tarde').toBeCloseTo(50, -1);
+  });
+
+  it('tras un corte no mezcla los ángulos de antes', () => {
+    const puntos = [60, 60, 60, 4, 4, 4].map((a, i) => fotogramaEn(i * 66 + (i > 2 ? 1000 : 0), a, rodilla));
+    const { reconstruccion } = medirSerie(puntos, null, 1400, rodilla, parametros);
+    expect(reconstruccion.map((f) => Math.round(f.angulo!))).toEqual([60, 60, 60, 4, 4, 4]);
+  });
+
   it.each([[1.02, 0.5], [-0.01, 0.5], [0.5, 1.2], [0.5, -0.3]])(
     'un punto fuera de la imagen (%d, %d) no es válido aunque diga ser visible', (x, y) => {
       const { puntos, duracionMs } = crearSerieSintetica(rodilla, { maximo: 95, repeticiones: 1 });
