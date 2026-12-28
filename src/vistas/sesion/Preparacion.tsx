@@ -43,6 +43,7 @@ export function Preparacion({ ficha, instrumentos: i, previa, alIniciar }: Props
   const [maximo, setMaximo] = useState(String(configuracion.rangoObjetivo?.maximo ?? ''));
   const [error, setError] = useState<string | null>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
+  const imagen = useRef<HTMLVideoElement>(null);
   const definicion = definicionDe(ficha);
 
   useEffect(() => {
@@ -52,12 +53,17 @@ export function Preparacion({ ficha, instrumentos: i, previa, alIniciar }: Props
     }
     let id = requestAnimationFrame(function dibujar() {
       // Al pasar a P-07 puede quedar un último cuadro pendiente, con el lienzo ya fuera de la página.
-      if (i.camara.current && lienzo.current) {
+      if (i.camara.current && lienzo.current && imagen.current) {
+        // El navegador muestra la imagen directamente, sin copiarla al lienzo: así casi no cuesta.
+        if (imagen.current.srcObject !== i.camara.current.flujo) imagen.current.srcObject = i.camara.current.flujo;
         dibujarEncuadre(lienzo.current, i.ultimosPuntos.current, ficha, i.camara.current.parametros);
       }
       id = requestAnimationFrame(dibujar);
     });
-    return () => cancelAnimationFrame(id);
+    return () => {
+      cancelAnimationFrame(id);
+      if (imagen.current) imagen.current.srcObject = null;
+    };
   }, [i.estadoCamara]);
 
   /** Otra resolución u otra frecuencia obliga a vincular y calibrar de nuevo. */
@@ -145,7 +151,12 @@ export function Preparacion({ ficha, instrumentos: i, previa, alIniciar }: Props
               {camaras.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
             </select>
           </Campo>
-          <canvas ref={lienzo} className="lienzo" width={640} height={480} role="img" aria-label="Vista de encuadre con puntos y segmentos" />
+          <p>Deben verse {definicion.encuadre}</p>
+          <div className="encuadre">
+            <video ref={imagen} muted autoPlay playsInline aria-hidden="true" />
+            <canvas ref={lienzo} className="lienzo" width={640} height={480} role="img" aria-label="Vista de encuadre con los puntos que se miden" />
+          </div>
+          <p className="chico secundario">La imagen solo se usa para encuadrar: no se guarda ni sale de este equipo.</p>
           <p role="status">
             {i.estadoCamara === 'abriendo' && 'Abriendo la cámara…'}
             {i.estadoCamara === 'reconectando' && 'La cámara se desconectó. Se vinculará sola cuando vuelva.'}

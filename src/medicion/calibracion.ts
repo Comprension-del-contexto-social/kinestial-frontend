@@ -3,7 +3,7 @@ import { calcularAngulo, redondear, verticesDe, visibilidades } from './geometri
 import { definicionDe } from './movimientos';
 import { CALIBRACION } from './parametros';
 
-const VISIBILIDAD_MINIMA = 0.5;
+export const VISIBILIDAD_MINIMA = 0.5;
 
 export type ResultadoCalibracion = { valida: true; anguloReposo: number } | { valida: false; causa: string };
 

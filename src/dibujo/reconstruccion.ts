@@ -1,6 +1,7 @@
 import type { FotogramaPuntos, FotogramaReconstruccion, MovimientoSeguido, ParametrosCamara, Punto } from '@/dominio/tipos';
-import { puntoDistalEn, sentidoDeGiro } from '@/medicion/geometria';
-import { definicionDe, PRIMER_PUNTO } from '@/medicion/movimientos';
+import { VISIBILIDAD_MINIMA } from '@/medicion/calibracion';
+import { puntoDistalEn, sentidoDeGiro, verticesDe, visibilidades } from '@/medicion/geometria';
+import { definicionDe } from '@/medicion/movimientos';
 import { color } from './colores';
 
 // Dibujo de la reconstrucción en Canvas 2D, sin WebGL (RNF-04). La captura en vivo y la revisión
@@ -85,13 +86,7 @@ export function dibujarReconstruccion(
   ctx.globalAlpha = 1;
 }
 
-/** Segmentos del cuerpo entre los puntos 11 y 32 de MediaPipe. */
-const SEGMENTOS = [
-  [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
-  [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32],
-];
-
-/** Vista de encuadre de P-06: la figura de puntos y segmentos, nunca la imagen de la persona. */
+/** Puntos y segmentos que se miden, sobre la imagen de P-06. El borde claro los separa de cualquier fondo. */
 export function dibujarEncuadre(
   lienzo: HTMLCanvasElement,
   puntos: FotogramaPuntos['p'] | null,
@@ -101,17 +96,18 @@ export function dibujarEncuadre(
   const ctx = preparar(lienzo, camara);
   if (!puntos) return;
   const escala = camara.ancho / 640;
-  const usados = definicionDe(seguido).puntos[seguido.lado];
-  const punto = (n: number): Punto => [
-    puntos[n - PRIMER_PUNTO][0] * camara.ancho,
-    puntos[n - PRIMER_PUNTO][1] * camara.alto,
-  ];
-  const visible = (n: number) => puntos[n - PRIMER_PUNTO][2] >= 0.5;
-  for (const [a, b] of SEGMENTOS) {
-    if (visible(a) && visible(b)) linea(ctx, punto(a), punto(b), color('borde'), 8 * escala);
+  const definicion = definicionDe(seguido);
+  const fotograma = { t: 0, p: puntos };
+  const vertices = verticesDe(fotograma, definicion, seguido.lado, camara);
+  const visibles = visibilidades(fotograma, definicion, seguido.lado).map((v) => v >= VISIBILIDAD_MINIMA);
+  for (const [trazo, ancho] of [['superficie', 16], ['serie', 10]] as const) {
+    for (const i of [0, 1]) {
+      if (visibles[i] && visibles[i + 1]) linea(ctx, vertices[i], vertices[i + 1], color(trazo), ancho * escala);
+    }
   }
-  for (const [a, b] of [usados.slice(0, 2), usados.slice(1)]) {
-    if (visible(a) && visible(b)) linea(ctx, punto(a), punto(b), color('serie'), 10 * escala);
-  }
-  for (const n of usados) if (visible(n)) circulo(ctx, punto(n), 10 * escala, color('texto-destacado'));
+  vertices.forEach((vertice, i) => {
+    if (!visibles[i]) return;
+    circulo(ctx, vertice, 13 * escala, color('superficie'));
+    circulo(ctx, vertice, 10 * escala, color('texto-destacado'));
+  });
 }

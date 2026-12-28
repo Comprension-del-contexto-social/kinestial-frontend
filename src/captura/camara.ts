@@ -14,6 +14,8 @@ export interface Camara {
   readonly dispositivo: Dispositivo;
   /** Tamaño real y frecuencia pedida: el equipo puede no aceptar la resolución elegida. */
   readonly parametros: ParametrosCamara;
+  /** Imagen en vivo, para encuadrar en P-06. No se guarda ni se envía (RNF-03). La simulada no tiene. */
+  readonly flujo: MediaStream | null;
   alFotograma: AlFotograma;
   alCambiarEstado: (estado: EstadoCamara) => void;
   reconectar: () => void;
@@ -80,7 +82,7 @@ class CamaraFisica implements Camara {
 
   private readonly video = document.createElement('video');
   private estimador: Awaited<ReturnType<typeof abrirEstimador>> | null = null;
-  private flujo: MediaStream | null = null;
+  flujo: MediaStream | null = null;
   private otras: Dispositivo[] = [];
   private fase: EstadoCamara['fase'] = 'conectada';
   private detenida = false;
@@ -246,6 +248,7 @@ export async function abrirCamaraSimulada(pedidos: ParametrosCamara, seguido: Mo
     dispositivo: SIMULADA,
     // La serie se genera para 640 x 480.
     parametros: { ancho: 640, alto: 480, fps: pedidos.fps },
+    flujo: null,
     alFotograma: () => {},
     alCambiarEstado: () => {},
     reconectar: () => {},

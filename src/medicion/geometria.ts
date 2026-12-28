@@ -25,8 +25,15 @@ export function verticesDe(
   }) as Vertices;
 }
 
+/**
+ * Visibilidad de los tres puntos. MediaPipe adivina los que quedan fuera de la imagen y puede darles
+ * más de 0,9: esos no se ven, aunque diga lo contrario.
+ */
 export function visibilidades(fotograma: FotogramaPuntos, definicion: DefinicionMovimiento, lado: Lado) {
-  return definicion.puntos[lado].map((n) => fotograma.p[n - PRIMER_PUNTO][2]);
+  return definicion.puntos[lado].map((n) => {
+    const [x, y, visibilidad] = fotograma.p[n - PRIMER_PUNTO];
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? visibilidad : 0;
+  });
 }
 
 /** Dirección en que apunta el segmento móvil cuando el ángulo es 0°. */

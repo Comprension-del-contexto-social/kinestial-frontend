@@ -94,6 +94,8 @@ export const PoseLandmarker = { createFromOptions: async () => ({
       poner(25 + lado, 320, 240);
       poner(27 + lado, 320 + 120 * Math.sin(a), 240 + 120 * Math.cos(a));
     }
+    // El modelo adivina lo que queda fuera de cuadro, y dice que lo ve.
+    if (window.fueraDeCuadro) for (const n of [27, 28]) p[n] = { x: 0.5, y: 1.1, visibility: 0.94 };
     return { landmarks: [p] };
   },
 }) };`;
@@ -109,7 +111,7 @@ export interface ControlCamaras {
   pedidos(): string[];
 }
 declare global {
-  interface Window { camaras: ControlCamaras; enMovimiento?: number; sinPersona?: boolean }
+  interface Window { camaras: ControlCamaras; enMovimiento?: number; sinPersona?: boolean; fueraDeCuadro?: boolean }
 }
 
 export const test = base.extend<{ page: Page }>({

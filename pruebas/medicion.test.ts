@@ -105,6 +105,15 @@ describe('señal perdida', () => {
     expect(reconstruccion[12].angulo).toBeNull();
     expect(metricas!.senalPerdida).toBeGreaterThan(10);
   });
+
+  it.each([[1.02, 0.5], [-0.01, 0.5], [0.5, 1.2], [0.5, -0.3]])(
+    'un punto fuera de la imagen (%d, %d) no es válido aunque diga ser visible', (x, y) => {
+      const { puntos, duracionMs } = crearSerieSintetica(rodilla, { maximo: 95, repeticiones: 1 });
+      for (const f of puntos.slice(10, 20)) f.p[28 - 11] = [x, y, 0.94];
+      const { reconstruccion } = medirSerie(puntos, null, duracionMs, rodilla, parametros);
+      expect(reconstruccion.filter((f) => !f.valido)).toHaveLength(10);
+      expect(evaluarCalibracion([puntos[10]], rodilla, CAMARA_POR_DEFECTO)).toMatchObject({ causa: 'No fue visible: tobillo.' });
+    });
 });
 
 it('regenerar una sesión guardada da el mismo resultado (RF-06)', () => {
