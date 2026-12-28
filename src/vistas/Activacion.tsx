@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { api, mensajeDe } from '@/api/cliente';
+import { api, ErrorApi, mensajeDe } from '@/api/cliente';
 import { usuarioActual } from '@/api/sesionUsuario';
 import { Aviso, Campo } from '@/componentes/basicos';
 import { esRutValido, formatearRut, normalizarRut } from '@/dominio/rut';
@@ -31,6 +31,8 @@ export default function Activacion() {
       setError(null);
       setPaso(3);
     } catch (e) {
+      // La contraseña no se aceptó: la credencial sigue sirviendo y basta con elegir otra.
+      if (e instanceof ErrorApi && e.codigo === 'DATOS_INVALIDOS') return setError(e.message);
       setError(`${mensajeDe(e)} Revisa los datos o pide una credencial nueva a tu especialista.`);
       setPaso(1);
     }
