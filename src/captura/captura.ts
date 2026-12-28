@@ -59,7 +59,8 @@ export class Captura {
   /** Devuelve null si nunca se vio la articulación: no hay medición que guardar. */
   finalizar(): CuerpoSesion | null {
     if (!this.pausada) this.pausar();
-    const inercial = this.conSensor ? this.inercial : null;
+    // Un sensor calibrado que no llegó a enviar nada equivale a medir sin él: el backend no admite una serie vacía.
+    const inercial = this.conSensor && this.inercial.length > 0 ? this.inercial : null;
     const metricas = this.medidor.metricas(this.acumulado, inercial);
     if (!metricas) return null;
     const { articulacion, movimiento, lado } = this.seguido;

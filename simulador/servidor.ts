@@ -1,6 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Conclusion, ConclusionPanel, MedicionAngular, ResumenSesion, SesionEvolucion } from '../src/dominio/tipos';
+import { esRutValido } from '../src/dominio/rut';
+import { MOVIMIENTOS } from '../src/medicion/movimientos';
 import { INCERTIDUMBRE } from '../src/medicion/parametros';
 import { agruparTramos } from '../src/medicion/tramos';
 import { calcularAdherencia, calcularAvisos, variacionEntre, type SesionComparable } from './comparacion';
@@ -140,10 +142,10 @@ const conclusionPanel = (c: ConclusionGuardada): ConclusionPanel => ({
 const publicadas = (p: Paciente) =>
   p.conclusiones.filter((c) => c.estado === 'PUBLICADA').sort((a, b) => b.fecha.localeCompare(a.fecha));
 
-function validarConclusion(p: Paciente, { observacion, indicaciones, adheridaA }: any) {
+function validarConclusion(p: Paciente, yo: Cuenta, { observacion, indicaciones, adheridaA }: any) {
   if (!observacion?.trim() && !indicaciones?.trim()) throw invalido('Escribe al menos uno de los dos textos.');
   const destino = adheridaA && publicadas(p).find((c) => c.id === adheridaA);
-  if (adheridaA && destino?.autor !== p.encargado) throw invalido('La conclusión a la que se adhiere no es válida.');
+  if (adheridaA && (yo === p.encargado || destino?.autor !== p.encargado)) throw invalido('La conclusión a la que se adhiere no es válida.');
   return { observacion: observacion.trim(), indicaciones: indicaciones.trim(), adheridaA: adheridaA ?? null };
 }
 
@@ -176,6 +178,10 @@ const RUTAS: Ruta[] = [
   ]],
   ['POST', /^\/pacientes$/, 'ESPECIALISTA', ({ yo, cuerpo }) => {
     const { rut, nombre, contextoClinico, articulacion, movimiento, lado } = cuerpo;
+    if (!esRutValido(rut ?? '')) throw invalido('El RUT no es válido.');
+    if (!MOVIMIENTOS.some((m) => m.articulacion === articulacion && m.movimiento === movimiento)) {
+      throw invalido('El movimiento no corresponde a la articulación.');
+    }
     if (cuentas.some((c) => c.rut === rut)) {
       throw new Rechazo(409, 'FICHA_NO_CREADA', 'No fue posible crear la ficha con ese RUT.');
     }
@@ -234,8 +240,8 @@ const RUTAS: Ruta[] = [
   }],
   ['PUT', /^\/pacientes\/([^/]+)\/configuracion$/, 'ESPECIALISTA', ({ yo, partes, cuerpo }) => {
     const p = pacienteDe(yo, partes[0]);
-    const { minimo, maximo } = cuerpo.rangoObjetivo;
-    if (!(minimo >= 0 && minimo < maximo && maximo <= 180)) throw invalido('El rango objetivo debe estar entre 0° y 180°.');
+    const { minimo, maximo } = cuerpo.rangoObjetivo ?? { minimo: 0, maximo: 180 };
+    if (minimo === null || !(minimo >= 0 && minimo < maximo && maximo <= 180)) throw invalido('El rango objetivo debe estar entre 0° y 180°.');
     p.configuracion = cuerpo;
     return [200, p.configuracion];
   }],
@@ -247,7 +253,7 @@ const RUTAS: Ruta[] = [
     }
     const existente = p.sesiones.find((s) => s.id === partes[1]);
     if (existente) return [200, resumen(existente)];
-    if (!cuerpo.puntos?.length || !cuerpo.reconstruccion?.length) throw invalido('La sesión no tiene mediciones.');
+    if (!cuerpo.puntos?.length || !cuerpo.reconstruccion?.length || cuerpo.inercial?.length === 0) throw invalido('La sesión no tiene mediciones.');
     const nueva = { id: partes[1], cuerpo, completa: estaCompleta(cuerpo), especialista: yo };
     p.sesiones.push(nueva);
     return [201, resumen(nueva)];
@@ -287,7 +293,7 @@ const RUTAS: Ruta[] = [
     const nueva: ConclusionGuardada = {
       id: randomUUID(),
       autor: yo,
-      ...validarConclusion(p, cuerpo),
+      ...validarConclusion(p, yo, cuerpo),
       estado: cuerpo.publicar ? 'PUBLICADA' : 'BORRADOR',
       fecha: new Date().toISOString(),
     };
@@ -296,7 +302,7 @@ const RUTAS: Ruta[] = [
   }],
   ['PUT', /^\/pacientes\/([^/]+)\/conclusiones\/([^/]+)$/, 'ESPECIALISTA', ({ yo, partes, cuerpo }) => {
     const p = pacienteDe(yo, partes[0]);
-    const borrador = Object.assign(borradorPropio(p, yo, partes[1]), validarConclusion(p, cuerpo));
+    const borrador = Object.assign(borradorPropio(p, yo, partes[1]), validarConclusion(p, yo, cuerpo));
     return [200, conclusionCompleta(p, borrador)];
   }],
   ['POST', /^\/pacientes\/([^/]+)\/conclusiones\/([^/]+)\/publicar$/, 'ESPECIALISTA', ({ yo, partes }) => {
@@ -353,7 +359,7 @@ function activar({ rut, credencial, contrasena }: any) {
   const p = pacientes.find((x) => x.cuenta.rut === rut);
   const guardada = p?.credencial;
   const vigente = guardada && guardada.valor === credencial && Date.parse(guardada.expiraEn) > Date.now();
-  if (!(contrasena?.length >= 8) || new Set(contrasena).size < 4 || /^(contraseña|kinestial|12345678)\d*$/i.test(contrasena)) {
+  if (!(contrasena?.length >= 8) || new Set(contrasena).size < 4 || contrasena.includes(String(rut).split('-')[0]) || /^(contraseña|kinestial|12345678)\d*$/i.test(contrasena)) {
     throw invalido('La contraseña debe contener al menos 8 caracteres, con 4 letras o números distintos. No puede incluir tu RUT ni ser solo una palabra o secuencia común, aunque termine en números, como "contraseña1" o "12345678".');
   }
   if (!p || !vigente) {

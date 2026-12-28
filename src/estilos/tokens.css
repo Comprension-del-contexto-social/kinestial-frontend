@@ -1,4 +1,4 @@
-/* Valores del sistema de diseño. Ningún otro archivo escribe un color a mano. */
+/* Valores del sistema de diseño. Fuera de aquí solo escriben colores a mano el dibujo de P-01 y el velo del panel lateral. */
 :root {
   /* Relleno: nunca para texto, su contraste sobre blanco no llega a 2.1:1 */
   --marca: #50ecca;

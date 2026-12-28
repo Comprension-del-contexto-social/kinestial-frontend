@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { Aviso, ChipVariacion, Espera, ListaTramos, ValorConIncertidumbre } from '@/componentes/basicos';
 import { GraficoEvolucion } from '@/componentes/GraficoEvolucion';
@@ -16,14 +16,21 @@ export default function Progreso() {
     return { ...historial, enOrden: [...historial.sesiones].reverse() };
   });
   const [abierta, setAbierta] = useState<ResumenSesion | null>(null);
+  /** La última que se pidió: una respuesta atrasada no debe reemplazarla. */
+  const pedida = useRef('');
   const [errorSesion, setErrorSesion] = useState<string | null>(null);
   if (!datos) return <Espera error={error} reintentar={recargar} />;
   const { sesiones, enOrden, conclusiones, rangoObjetivo } = datos;
 
   const abrir = (id: string) => {
-    if (abierta?.id === id) return setAbierta(null);
+    const cerrar = abierta?.id === id;
+    pedida.current = cerrar ? '' : id;
     setErrorSesion(null);
-    api.miSesion(id).then(setAbierta, (e) => setErrorSesion(mensajeDe(e)));
+    if (cerrar) return setAbierta(null);
+    api.miSesion(id).then(
+      (sesion) => pedida.current === id && setAbierta(sesion),
+      (e) => pedida.current === id && setErrorSesion(mensajeDe(e)),
+    );
   };
 
   return (

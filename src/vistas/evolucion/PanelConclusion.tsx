@@ -29,7 +29,8 @@ export function PanelConclusion({ pacienteId, usuario, borrador, delEncargado, a
   useEffect(() => dialogo.current!.showModal(), []);
 
   const vacia = !observacion.trim() && !indicaciones.trim();
-  const adheridaA = tipo === 'ADHERIDA' ? (borrador?.adheridaA ?? delEncargado?.id ?? null) : null;
+  // Siempre a la vigente: el panel del paciente no muestra las notas adheridas a una conclusión anterior.
+  const adheridaA = tipo === 'ADHERIDA' ? (delEncargado?.id ?? borrador?.adheridaA ?? null) : null;
 
   const guardar = async (publicar: boolean) => {
     setEnviando(true);

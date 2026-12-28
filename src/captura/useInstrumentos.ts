@@ -28,6 +28,7 @@ export function useInstrumentos(seguido: MovimientoSeguido) {
 
   /** Cambia con cada vinculación o pérdida: lo que se empezó antes ya no vale. */
   const vinculo = useRef(0);
+  const cortesSensor = useRef(0);
   const preferidaBuscada = useRef(false);
 
   const [estadoCamara, setEstadoCamara] = useState<'sin-vincular' | 'abriendo' | 'vinculada' | 'reconectando' | 'perdida'>('sin-vincular');
@@ -66,7 +67,9 @@ export function useInstrumentos(seguido: MovimientoSeguido) {
     sensor.current = s;
     s.alCambiarEstado = (conectado) => {
       setSensorConectado(conectado);
-      if (!conectado) setCalibracionSensor(null);
+      if (conectado) return;
+      cortesSensor.current++;
+      setCalibracionSensor(null);
     };
     s.alRecibirMuestra = (muestra, marca) => receptor.current?.muestra(muestra, marca);
     s.conectar();
@@ -146,6 +149,7 @@ export function useInstrumentos(seguido: MovimientoSeguido) {
   const calibrar = async () => {
     setCalibrando(true);
     const intento = vinculo.current;
+    const cortes = cortesSensor.current;
     muestrasCalibracion.current = [];
     const [, delSensor] = await Promise.all([
       new Promise((listo) => setTimeout(listo, CALIBRACION.duracionMs)),
@@ -158,7 +162,8 @@ export function useInstrumentos(seguido: MovimientoSeguido) {
         ? evaluarCalibracion(fotogramas, seguido, camara.current.parametros)
         : { valida: false, causa: 'La cámara se desconectó durante la calibración.' },
     );
-    setCalibracionSensor(delSensor);
+    // Pudo responder y cortarse antes de que terminaran los 2 s.
+    setCalibracionSensor(cortes === cortesSensor.current ? delSensor : null);
     setCalibrando(false);
   };
 

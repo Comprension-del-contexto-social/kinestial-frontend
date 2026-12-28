@@ -58,9 +58,15 @@ export function SesionesPendientes() {
   const [{ quedan, ajenas }, setCuenta] = useState({ quedan: 0, ajenas: 0 });
   const [motivo, setMotivo] = useState<string | null>(null);
   const reenviar = async () => {
-    const { error, ...cuenta } = await reenviarPendientes(autorDe(await usuarioActual()));
-    setCuenta(cuenta);
-    setMotivo(error ? mensajeDe(error) : null);
+    try {
+      const { error, ...cuenta } = await reenviarPendientes(autorDe(await usuarioActual()));
+      setCuenta(cuenta);
+      setMotivo(error ? mensajeDe(error) : null);
+    } catch (e) {
+      // Sin saber quién ingresó no se puede enviar, pero hay que avisar que la medición sigue aquí.
+      setCuenta({ quedan: (await listarPendientes()).length, ajenas: 0 });
+      setMotivo(mensajeDe(e));
+    }
   };
   useEffect(() => {
     listarPendientes().then((lista) => (lista.length ? reenviar() : undefined)).catch(() => {});
