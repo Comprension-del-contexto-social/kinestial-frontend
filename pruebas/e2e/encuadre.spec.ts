@@ -29,6 +29,7 @@ test('la imagen se ve solo al encuadrar, y un punto fuera de cuadro no vale', as
   await boton(page, 'Vincular cámara').click();
   await page.getByText(/^Encuadre válido: .* visibles/).waitFor();
   await calibrar(page);
+  await page.getByText(/Posición de partida: 3°\s*± 5°/).waitFor();
   await comenzar(page);
   await expect(page.locator('video'), 'al medir no hay imagen').toHaveCount(0);
 });

@@ -14,6 +14,8 @@ export interface DefinicionMovimiento {
   vista: 'lateral' | 'frontal';
   /** Lo que MediaPipe necesita ver para reconocer a la persona, además de los tres puntos. */
   encuadre: string;
+  /** Postura en que se calibra. Quien no llega a ella calibra lo más cerca que pueda. */
+  partida: string;
   /**
    * PROLONGACION: el ángulo se mide desde la extremidad estirada (rodilla y codo).
    * PROXIMAL: se mide desde el tronco (hombro).
@@ -33,6 +35,7 @@ export const MOVIMIENTOS: DefinicionMovimiento[] = [
     nombresPuntos: ['cadera', 'rodilla', 'tobillo'],
     vista: 'lateral',
     encuadre: 'desde los hombros hasta los pies. La cabeza no hace falta.',
+    partida: 'la pierna estirada',
     referencia: 'PROLONGACION',
   },
   {
@@ -43,6 +46,7 @@ export const MOVIMIENTOS: DefinicionMovimiento[] = [
     nombresPuntos: ['hombro', 'codo', 'muñeca'],
     vista: 'lateral',
     encuadre: 'la cabeza, el torso y el brazo completo. Las piernas no hacen falta.',
+    partida: 'el brazo estirado',
     referencia: 'PROLONGACION',
   },
   {
@@ -53,6 +57,7 @@ export const MOVIMIENTOS: DefinicionMovimiento[] = [
     nombresPuntos: ['cadera', 'hombro', 'codo'],
     vista: 'lateral',
     encuadre: 'la cabeza, el torso hasta la cadera y el brazo, con espacio para levantarlo.',
+    partida: 'el brazo junto al cuerpo',
     referencia: 'PROXIMAL',
   },
   {
@@ -63,6 +68,7 @@ export const MOVIMIENTOS: DefinicionMovimiento[] = [
     nombresPuntos: ['cadera', 'hombro', 'codo'],
     vista: 'frontal',
     encuadre: 'la cabeza, el torso hasta la cadera y el brazo, con espacio para levantarlo.',
+    partida: 'el brazo junto al cuerpo',
     referencia: 'PROXIMAL',
   },
 ];

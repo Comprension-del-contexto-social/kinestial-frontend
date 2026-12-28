@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
 import { conNombresUnicos } from '@/captura/dispositivos';
 import type { Instrumentos } from '@/captura/useInstrumentos';
-import { Aviso, Campo } from '@/componentes/basicos';
+import { Aviso, Campo, ValorConIncertidumbre } from '@/componentes/basicos';
 import { dibujarEncuadre, limpiar } from '@/dibujo/reconstruccion';
 import { formatearFecha, nombreArticulacion } from '@/dominio/formato';
 import type { Ficha, ParametrosCamara, Rango } from '@/dominio/tipos';
 import { definicionDe } from '@/medicion/movimientos';
-import { CAMARA_POR_DEFECTO } from '@/medicion/parametros';
+import { CAMARA_POR_DEFECTO, INCERTIDUMBRE } from '@/medicion/parametros';
 
 export interface ConfiguracionSesion {
   repeticiones: number;
@@ -173,6 +173,12 @@ export function Preparacion({ ficha, instrumentos: i, previa, alIniciar }: Props
             <Paso listo={i.sensorConectado}>{i.sensorObligatorio ? 'Sensor conectado' : 'Sensor conectado (opcional en este modo)'}</Paso>
             <Paso listo={i.calibracionSensor?.valida === true}>Sensor calibrado</Paso>
           </ul>
+          {i.calibracionCamara?.valida && (
+            <p>
+              Posición de partida: <ValorConIncertidumbre medicion={{ valor: i.calibracionCamara.anguloReposo, incertidumbre: INCERTIDUMBRE }} />.
+              Si no es la que corresponde, acomoda al paciente y calibra de nuevo.
+            </p>
+          )}
           {i.errorCamara && <Aviso>{i.errorCamara}</Aviso>}
           {causas.length > 0 && <Aviso>{causas.join(' ')} Intenta de nuevo.</Aviso>}
           <div className="fila">
@@ -188,7 +194,9 @@ export function Preparacion({ ficha, instrumentos: i, previa, alIniciar }: Props
               <SlidersHorizontal size={20} aria-hidden="true" /> {i.calibrando ? 'Calibrando…' : 'Calibrar'}
             </button>
           </div>
-          <p className="chico secundario">Al calibrar, el paciente se mantiene quieto 2 segundos en la posición de partida.</p>
+          <p className="chico secundario">
+            Al calibrar, el paciente se mantiene quieto 2 segundos en la posición de partida: con {definicion.partida}, hasta donde pueda.
+          </p>
         </section>
       </div>
       {error && <Aviso>{error}</Aviso>}
