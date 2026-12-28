@@ -26,6 +26,8 @@ function circulo(ctx: CanvasRenderingContext2D, [x, y]: Punto, radio: number, re
   ctx.fill();
 }
 
+export const limpiar = (lienzo: HTMLCanvasElement) => lienzo.getContext('2d')!.clearRect(0, 0, lienzo.width, lienzo.height);
+
 /** Limpia el lienzo y deja las coordenadas en píxeles de la cámara, con cualquier tamaño de pantalla. */
 function preparar(lienzo: HTMLCanvasElement, camara: ParametrosCamara): CanvasRenderingContext2D {
   const ancho = Math.round(lienzo.clientWidth * devicePixelRatio) || camara.ancho;
@@ -36,7 +38,7 @@ function preparar(lienzo: HTMLCanvasElement, camara: ParametrosCamara): CanvasRe
   }
   const ctx = lienzo.getContext('2d')!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, ancho, alto);
+  limpiar(lienzo);
   // Los trazos se definen para 640 px de ancho y se escalan con la imagen.
   ctx.scale(ancho / camara.ancho, ancho / camara.ancho);
   return ctx;

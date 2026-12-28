@@ -1,9 +1,10 @@
-import { Circle, CircleCheck, CirclePlay, Link2, SlidersHorizontal } from 'lucide-preact';
+import { Circle, CircleCheck, CirclePlay, Link2, SlidersHorizontal, Unlink } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, mensajeDe } from '@/api/cliente';
+import { conNombresUnicos } from '@/captura/dispositivos';
 import type { Instrumentos } from '@/captura/useInstrumentos';
 import { Aviso, Campo } from '@/componentes/basicos';
-import { dibujarEncuadre } from '@/dibujo/reconstruccion';
+import { dibujarEncuadre, limpiar } from '@/dibujo/reconstruccion';
 import { formatearFecha, nombreArticulacion } from '@/dominio/formato';
 import type { Ficha, ParametrosCamara, Rango } from '@/dominio/tipos';
 import { definicionDe } from '@/medicion/movimientos';
@@ -12,6 +13,7 @@ import { CAMARA_POR_DEFECTO } from '@/medicion/parametros';
 export interface ConfiguracionSesion {
   repeticiones: number;
   rango: Rango;
+  camara: ParametrosCamara;
 }
 
 const RESOLUCIONES = [[640, 480], [1280, 720]];
@@ -27,14 +29,16 @@ const Paso = ({ listo, children }: { listo: boolean; children: string }) => (
 interface Props {
   ficha: Ficha;
   instrumentos: Instrumentos;
+  /** Lo elegido antes de pasar a P-07, si se volvió desde ahí. */
+  previa: ConfiguracionSesion | null;
   alIniciar: (configuracion: ConfiguracionSesion) => void;
 }
 
 /** P-06. Configuración e instrumentos en una sola vista, para cumplir los dos minutos (RNF-05). */
-export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
+export function Preparacion({ ficha, instrumentos: i, previa, alIniciar }: Props) {
   const { ultimaSesion, configuracion } = ficha;
-  const [repeticiones, setRepeticiones] = useState(String(ultimaSesion?.repeticionesIndicadas ?? 10));
-  const [camara, setCamara] = useState<ParametrosCamara>(ultimaSesion?.camara ?? CAMARA_POR_DEFECTO);
+  const [repeticiones, setRepeticiones] = useState(String(previa?.repeticiones ?? ultimaSesion?.repeticionesIndicadas ?? 10));
+  const [camara, setCamara] = useState<ParametrosCamara>(previa?.camara ?? ultimaSesion?.camara ?? CAMARA_POR_DEFECTO);
   const [minimo, setMinimo] = useState(String(configuracion.rangoObjetivo?.minimo ?? ''));
   const [maximo, setMaximo] = useState(String(configuracion.rangoObjetivo?.maximo ?? ''));
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +46,10 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
   const definicion = definicionDe(ficha);
 
   useEffect(() => {
-    if (i.estadoCamara !== 'vinculada') return;
+    if (i.estadoCamara !== 'vinculada') {
+      if (lienzo.current) limpiar(lienzo.current);
+      return;
+    }
     let id = requestAnimationFrame(function dibujar() {
       // Al pasar a P-07 puede quedar un último cuadro pendiente, con el lienzo ya fuera de la página.
       if (i.camara.current && lienzo.current) {
@@ -68,7 +75,7 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
       if (previo?.minimo !== rango.minimo || previo.maximo !== rango.maximo) {
         await api.guardarConfiguracion(ficha.id, { ...configuracion, rangoObjetivo: rango });
       }
-      alIniciar({ repeticiones: Number(repeticiones), rango });
+      alIniciar({ repeticiones: Number(repeticiones), rango, camara });
     } catch (e) {
       setError(mensajeDe(e));
     }
@@ -79,6 +86,12 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
   // La sesión anterior pudo usar una resolución que no está en la lista: la que dio la cámara.
   const resoluciones = RESOLUCIONES.map(([ancho, alto]) => `${ancho}x${alto}`);
   if (!resoluciones.includes(resolucion)) resoluciones.push(resolucion);
+
+  // Sin permiso todavía no hay nombres: se ofrece la del navegador y al vincularla aparecen todas.
+  const camaras = conNombresUnicos(i.camaras);
+  const conectada = camaras.some((c) => c.id === i.elegida?.id);
+  if (!camaras.length || !i.elegida) camaras.unshift({ id: '', nombre: 'Predeterminada del navegador' });
+  if (i.elegida && !conectada) camaras.push({ ...i.elegida, nombre: i.elegida.nombre + (i.camaras.length ? ' (no conectada)' : '') });
 
   return (
     <form className="pila" onSubmit={iniciar}>
@@ -127,9 +140,15 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
 
         <section className="tarjeta pila-media">
           <h2>Instrumentos y calibración</h2>
+          <Campo etiqueta="Cámara" ayuda={i.camaras.length ? undefined : 'Al vincular, el navegador pide permiso y aquí aparecen todas las cámaras conectadas.'}>
+            <select value={i.elegida?.id ?? ''} disabled={i.calibrando} onChange={(e) => i.elegir(e.currentTarget.value, camara)}>
+              {camaras.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+            </select>
+          </Campo>
           <canvas ref={lienzo} className="lienzo" width={640} height={480} role="img" aria-label="Vista de encuadre con puntos y segmentos" />
           <p role="status">
             {i.estadoCamara === 'abriendo' && 'Abriendo la cámara…'}
+            {i.estadoCamara === 'reconectando' && 'La cámara se desconectó. Se vinculará sola cuando vuelva.'}
             {i.estadoCamara === 'sin-vincular' && `Ubica la cámara de forma ${definicion.vista} al paciente y vincúlala.`}
             {i.estadoCamara === 'vinculada' &&
               (i.encuadreValido
@@ -149,6 +168,11 @@ export function Preparacion({ ficha, instrumentos: i, alIniciar }: Props) {
             <button type="button" className="boton" disabled={i.estadoCamara === 'abriendo' || i.calibrando} onClick={() => i.vincular(camara)}>
               <Link2 size={20} aria-hidden="true" /> {i.estadoCamara === 'vinculada' ? 'Volver a vincular' : 'Vincular cámara'}
             </button>
+            {i.estadoCamara !== 'sin-vincular' && (
+              <button type="button" className="boton" disabled={i.calibrando} onClick={i.desvincular}>
+                <Unlink size={20} aria-hidden="true" /> Desvincular
+              </button>
+            )}
             <button type="button" className="boton" disabled={!i.encuadreValido || i.calibrando} onClick={i.calibrar}>
               <SlidersHorizontal size={20} aria-hidden="true" /> {i.calibrando ? 'Calibrando…' : 'Calibrar'}
             </button>

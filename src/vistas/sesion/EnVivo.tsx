@@ -41,6 +41,8 @@ export function EnVivo({ ficha, autor, configuracion, instrumentos: i, alVolver 
   // La captura con sensor se decide al empezar y no cambia si después se desconecta.
   const conSensor = useRef(i.calibracionSensor?.valida === true).current;
   const medidor = captura.current?.medidor;
+  const camaraPerdida = i.estadoCamara === 'reconectando' || i.estadoCamara === 'perdida';
+  const [seReconecto, setSeReconecto] = useState(false);
 
   useEffect(() => {
     const actualizar = () => setEnLinea(navigator.onLine);
@@ -65,6 +67,13 @@ export function EnVivo({ ficha, autor, configuracion, instrumentos: i, alVolver 
     }, 250);
     return () => clearInterval(id);
   }, [fase]);
+
+  // Se avisa cuando vuelve, no mientras falta.
+  const faltaba = useRef(false);
+  useEffect(() => {
+    if (faltaba.current && !camaraPerdida && captura.current) setSeReconecto(true);
+    faltaba.current = camaraPerdida;
+  }, [camaraPerdida]);
 
   // Cerrar la pestaña con una captura a medias la perdería: el navegador pide confirmar.
   useEffect(() => {
@@ -158,8 +167,21 @@ export function EnVivo({ ficha, autor, configuracion, instrumentos: i, alVolver 
         <p className="secundario">{ficha.nombre} · {nombreArticulacion(ficha)}</p>
       </div>
       {!enLinea && <Aviso>Sin conexión. La captura se guarda en este equipo y se sincronizará al reconectar.</Aviso>}
-      {fase === 'capturando' && sinSenal.camara && (
-        <Aviso>Se perdió la señal de la cámara. {conSensor && !sinSenal.sensor && 'El sensor sigue registrando.'}</Aviso>
+      {activa && (camaraPerdida || (fase === 'capturando' && sinSenal.camara)) && (
+        <Aviso>
+          <p>
+            Se perdió la señal de la cámara. {fase === 'capturando' && conSensor && !sinSenal.sensor && 'El sensor sigue registrando. '}
+            {i.estadoCamara === 'reconectando' && 'Se reconectará sola cuando vuelva.'}
+            {i.errorCamara}
+          </p>
+          {i.estadoCamara === 'perdida' && <button type="button" className="boton boton-texto" onClick={i.reconectar}>Reconectar</button>}
+        </Aviso>
+      )}
+      {activa && seReconecto && !camaraPerdida && (
+        <Aviso>La cámara se reconectó. Si cambió de posición, finaliza y calibra de nuevo.</Aviso>
+      )}
+      {fase === 'lista' && !i.listo && (
+        <Aviso>Los instrumentos dejaron de estar calibrados. Vuelve a la preparación para calibrarlos.</Aviso>
       )}
       {fase === 'capturando' && sinSenal.sensor && <Aviso>Se perdió la señal del sensor. {!sinSenal.camara && 'La cámara sigue midiendo.'}</Aviso>}
       <div className="vivo">
@@ -176,7 +198,7 @@ export function EnVivo({ ficha, autor, configuracion, instrumentos: i, alVolver 
             <div><dt>Tiempo</dt><dd className="valor">{formatearDuracion(tiempo)}</dd></div>
           </dl>
           <ul className="pila-corta">
-            <li className="estado-instrumento"><Camera size={20} aria-hidden="true" />{sinSenal.camara ? 'Cámara sin señal' : 'Cámara conectada'}</li>
+            <li className="estado-instrumento"><Camera size={20} aria-hidden="true" />{camaraPerdida || sinSenal.camara ? 'Cámara sin señal' : 'Cámara conectada'}</li>
             <li className="estado-instrumento">
               <Activity size={20} aria-hidden="true" />
               {!conSensor ? 'Sesión sin sensor' : sinSenal.sensor ? 'Sensor sin señal' : 'Sensor conectado'}

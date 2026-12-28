@@ -8,16 +8,25 @@ import type { Ficha } from '@/dominio/tipos';
 import { EnVivo } from './EnVivo';
 import { Preparacion, type ConfiguracionSesion } from './Preparacion';
 
-function Medicion({ ficha, autor }: { ficha: Ficha; autor: string }) {
-  const instrumentos = useInstrumentos(ficha);
+function Medicion({ ficha: inicial, autor }: { ficha: Ficha; autor: string }) {
+  const instrumentos = useInstrumentos(inicial);
+  const [ficha, setFicha] = useState(inicial);
   const [configuracion, setConfiguracion] = useState<ConfiguracionSesion | null>(null);
+  const [midiendo, setMidiendo] = useState(false);
+
+  const iniciar = (nueva: ConfiguracionSesion) => {
+    // El rango ya quedó guardado: si se vuelve a P-06, hay que comparar contra este y no contra el inicial.
+    setFicha({ ...ficha, configuracion: { ...ficha.configuracion, rangoObjetivo: nueva.rango } });
+    setConfiguracion(nueva);
+    setMidiendo(true);
+  };
   return (
     <>
       {CAMARA_SIMULADA && <Aviso>Cámara simulada: el movimiento es generado y no corresponde a una persona.</Aviso>}
-      {configuracion ? (
-        <EnVivo ficha={ficha} autor={autor} configuracion={configuracion} instrumentos={instrumentos} alVolver={() => setConfiguracion(null)} />
+      {configuracion && midiendo ? (
+        <EnVivo ficha={ficha} autor={autor} configuracion={configuracion} instrumentos={instrumentos} alVolver={() => setMidiendo(false)} />
       ) : (
-        <Preparacion ficha={ficha} instrumentos={instrumentos} alIniciar={setConfiguracion} />
+        <Preparacion ficha={ficha} instrumentos={instrumentos} previa={configuracion} alIniciar={iniciar} />
       )}
     </>
   );
